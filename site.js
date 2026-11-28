@@ -4,10 +4,18 @@
 // file last.
 
 const PICKEM_URL = "https://xliquidflames.github.io/sec-pod-picks/";
-const LOGO = id => `https://a.espncdn.com/i/teamlogos/ncaa/500/${id}.png`;
+const DISCORD_URL = "https://discord.gg/XsPnGkxFSM";
+
+// Accounts are the Pick'em's: same Supabase project, and the two sites share
+// one web address, so a player signed in on one is signed in on the other.
+// The key is the public one, meant to be in a web page.
+const SUPABASE_URL = "https://kxkctllysuxertyjjppd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_DW2n3YQdAW6jEYNTP-Jm4Q_ejgFJ7nd";
+const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const SITE_LOGO = id => `https://a.espncdn.com/i/teamlogos/ncaa/500/${id}.png`;
 
 // [page, name, ESPN team id]
-const TEAMS = [
+const SITE_TEAMS = [
   ["team-alabama.html", "Alabama Crimson Tide", 333],
   ["team-arkansas.html", "Arkansas Razorbacks", 8],
   ["team-auburn.html", "Auburn Tigers", 2],
@@ -27,7 +35,7 @@ const TEAMS = [
 ];
 
 // [page, name]
-const CONTACT = [
+const SITE_CONTACT = [
   ["newsletter.html", "Newsletter"],
   ["affiliate-advertising.html", "Affiliate Advertising"],
   ["current-advertisers.html", "Current Advertisers"],
@@ -35,7 +43,7 @@ const CONTACT = [
   ["media-kit.html", "Media Kit"]
 ];
 
-const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const siteEsc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 document.getElementById("site-header").outerHTML = `
   <header class="topbar">
@@ -49,23 +57,63 @@ document.getElementById("site-header").outerHTML = `
         <li class="has-sub">
           <button type="button" class="sub-toggle" aria-expanded="false" onclick="toggleSub(this)">Teams</button>
           <ul class="sub">
-            ${TEAMS.map(([page, name, id]) => `<li><a href="${page}"><img src="${LOGO(id)}" alt="" loading="lazy">${esc(name)}</a></li>`).join("")}
+            ${SITE_TEAMS.map(([page, name, id]) => `<li><a href="${page}"><img src="${SITE_LOGO(id)}" alt="" loading="lazy">${siteEsc(name)}</a></li>`).join("")}
           </ul>
         </li>
         <li class="has-sub">
           <button type="button" class="sub-toggle" aria-expanded="false" onclick="toggleSub(this)">Contact</button>
           <ul class="sub">
-            ${CONTACT.map(([page, name]) => `<li><a href="${page}">${esc(name)}</a></li>`).join("")}
+            ${SITE_CONTACT.map(([page, name]) => `<li><a href="${page}">${siteEsc(name)}</a></li>`).join("")}
           </ul>
         </li>
         <li><a class="picks-link" href="${PICKEM_URL}">Pick'em Headquarters</a></li>
       </ul>
     </nav>
+    <div class="nav-sub">
+      <span id="navLinks"><a href="${DISCORD_URL}" class="nav-link" target="_blank" rel="noopener noreferrer"><img src="discord.png" alt="" class="nav-discord-icon">Join Our Discord</a></span>
+      <span class="account-bar" id="accountBar"></span>
+    </div>
   </header>
   <div class="menu-shade" onclick="toggleMenu(false)"></div>`;
 
 const footer = document.getElementById("site-footer");
 if (footer) footer.outerHTML = `<footer>&copy; ${new Date().getFullYear()} That SEC Podcast</footer>`;
+
+// ---- The account row, under the menu, as on the Pick'em ----
+// Left: the Discord link, or for site admins Host Picks, Admin and Graphics.
+// Right: who's signed in (with their SEC team's logo) and Sign out, or Sign in.
+const sitePage = () => {
+  const path = location.pathname.endsWith("/") ? `${location.pathname}index.html` : location.pathname;
+  return path + location.search;
+};
+
+async function showAccount() {
+  const bar = document.getElementById("accountBar");
+  if (!bar || !supabaseClient) return;
+  const signIn = `<a class="account-link" href="${PICKEM_URL}signin.html?next=${encodeURIComponent(sitePage())}">Sign in</a>`;
+  let user = null;
+  try { user = (await supabaseClient.auth.getSession()).data.session?.user || null; } catch (_) {}
+  if (!user) { bar.innerHTML = signIn; return; }
+  const { data: profile } = await supabaseClient.from("profiles").select("display_name, favorites").eq("user_id", user.id).maybeSingle();
+  if (!profile || !profile.display_name) {
+    bar.innerHTML = `<a class="account-link" href="${PICKEM_URL}signin.html?next=${encodeURIComponent(sitePage())}">Choose your name</a>`;
+  } else {
+    const fav = profile.favorites && profile.favorites.cfb;
+    const logo = fav && fav.logo ? `<img src="${siteEsc(fav.logo)}" alt="" class="fav-logo">` : "";
+    bar.innerHTML = `<a href="${PICKEM_URL}account.html" class="account-name" title="Your account">${logo}<strong>${siteEsc(profile.display_name)}</strong></a> · <button type="button" class="account-link" onclick="signOut()">Sign out</button>`;
+  }
+  const { data: admin } = await supabaseClient.rpc("is_site_admin");
+  if (admin === true) {
+    document.getElementById("navLinks").innerHTML = `<span class="nav-admin-links"><a href="${PICKEM_URL}hostpicks.html" class="nav-link">Host Picks</a><a href="${PICKEM_URL}admin.html" class="nav-link">Admin</a><a href="graphics.html" class="nav-link">Graphics</a></span>`;
+  }
+}
+
+async function signOut() {
+  try { await supabaseClient.auth.signOut(); } catch (_) {}
+  location.reload();
+}
+
+showAccount();
 
 // Phone menu: the &#9776; button slides the menu in; tapping outside closes it.
 function toggleMenu(open) {
