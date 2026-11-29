@@ -79,7 +79,7 @@ document.addEventListener("click", e => {
 // Share: the phone's share sheet, or copy the link.
 async function shareShow(btn) {
   const url = location.href.split(/[?#]/)[0];
-  const share = { title: "That SEC Podcast", text: "SEC football and basketball talk. Watch, listen and play the Pick'em.", url };
+  const share = { title: "That SEC Podcast", text: "Every SEC football team, every week. Watch live or listen anywhere.", url };
   try {
     if (navigator.share) { await navigator.share(share); return; }
     await navigator.clipboard.writeText(url);
