@@ -1,0 +1,99 @@
+// Home page: the 3 newest videos, played right on the page, and the live
+// banner when the show is on. The "latest-videos" Edge Function reads the
+// channel (cached 10 minutes), so new episodes show up on their own.
+
+const YT_CHANNEL = "UC8aQL-yFS2ZoSkUBeMfYesA";
+// If the function can't be reached: one player of the channel's uploads,
+// which YouTube keeps current itself.
+const YT_UPLOADS_EMBED = `https://www.youtube-nocookie.com/embed/videoseries?list=UU${YT_CHANNEL.slice(2)}&rel=0&playsinline=1`;
+
+const homeEsc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function videoWhen(v) {
+  if (v.live === "live") return `<span class="vid-live">&#9679; Live now</span>`;
+  const opts = { timeZone: "America/New_York" };
+  if (v.live === "upcoming" && v.starts) {
+    const d = new Date(v.starts);
+    return `<span class="vid-soon">Starts ${d.toLocaleString("en-US", { ...opts, weekday: "short", hour: "numeric", minute: "2-digit" })} ET</span>`;
+  }
+  const d = new Date(v.starts || v.published);
+  return isNaN(d) ? "" : d.toLocaleDateString("en-US", { ...opts, month: "short", day: "numeric", year: "numeric" });
+}
+
+// A thumbnail with a play button; tapping it swaps in YouTube's player, so the
+// page loads fast and YouTube isn't loaded until someone presses play.
+function videoCard(v, featured) {
+  return `
+    <article class="vid${featured ? " vid-featured" : ""}">
+      <button type="button" class="vid-frame" data-id="${homeEsc(v.id)}" aria-label="Play ${homeEsc(v.title)}">
+        <img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg" alt="" loading="${featured ? "eager" : "lazy"}">
+        <span class="vid-play" aria-hidden="true"></span>
+      </button>
+      <h3 class="vid-title"><a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener">${homeEsc(v.title)}</a></h3>
+      <div class="vid-when">${videoWhen(v)}</div>
+    </article>`;
+}
+
+function playVideo(btn) {
+  const frame = document.createElement("iframe");
+  frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(btn.dataset.id)}?autoplay=1&rel=0&playsinline=1`;
+  frame.title = btn.getAttribute("aria-label").replace(/^Play /, "");
+  frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  frame.allowFullscreen = true;
+  const box = document.createElement("div");
+  box.className = "vid-frame";
+  box.appendChild(frame);
+  btn.replaceWith(box);
+}
+
+function showLive(live) {
+  const bar = document.getElementById("liveBar");
+  if (!bar) return;
+  bar.hidden = !live;
+  if (live) document.getElementById("liveTitle").textContent = live.title;
+}
+
+async function loadVideos() {
+  const box = document.getElementById("latestVideos");
+  const fallback = () => {
+    box.innerHTML = `<div class="vid vid-featured"><div class="vid-frame"><iframe src="${YT_UPLOADS_EMBED}" title="Latest videos" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div></div>`;
+  };
+  if (!supabaseClient) return fallback();
+  try {
+    const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000));
+    const { data, error } = await Promise.race([timeout, supabaseClient.functions.invoke("latest-videos")]);
+    if (error || !data || !data.videos || !data.videos.length) throw error || new Error("no videos");
+    box.innerHTML = data.videos.map((v, i) => videoCard(v, i === 0)).join("");
+    showLive(data.live);
+  } catch (e) {
+    console.error("latest-videos", e);
+    fallback();
+  }
+}
+
+document.addEventListener("click", e => {
+  const btn = e.target.closest("button.vid-frame");
+  if (btn) playVideo(btn);
+});
+
+// Share: the phone's share sheet, or copy the link.
+async function shareShow(btn) {
+  const url = location.href.split(/[?#]/)[0];
+  const share = { title: "That SEC Podcast", text: "SEC football and basketball talk. Watch, listen and play the Pick'em.", url };
+  try {
+    if (navigator.share) { await navigator.share(share); return; }
+    await navigator.clipboard.writeText(url);
+    btn.textContent = "Link copied!";
+  } catch (_) { /* closed the share sheet */ }
+}
+
+async function copyFeed(btn) {
+  try {
+    await navigator.clipboard.writeText(btn.dataset.feed);
+    btn.querySelector("span").textContent = "Feed link copied!";
+  } catch (_) {
+    btn.querySelector("span").textContent = btn.dataset.feed;
+  }
+}
+
+loadVideos();

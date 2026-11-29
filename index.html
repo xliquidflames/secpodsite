@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>That SEC Podcast</title>
-  <meta name="description" content="That SEC Podcast: SEC football and basketball talk, live shows, and the Pick'em Headquarters." />
+  <meta name="description" content="That SEC Podcast with SEC Mike, Cousin Shane and Athlon Sports' Steven Lassan: SEC football and basketball talk, live shows on YouTube, Facebook and X, and the Pick'em Headquarters." />
+  <meta property="og:title" content="That SEC Podcast" />
+  <meta property="og:description" content="SEC football and basketball talk. Watch live, listen anywhere, and play the Pick'em." />
+  <meta property="og:image" content="logo.png" />
   <link rel="icon" href="logo.png" />
   <link rel="stylesheet" href="site.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -12,10 +15,93 @@
 <body>
   <div id="site-header"></div>
   <main>
-    <section class="hero">
+    <!-- Shows only while the show is live -->
+    <section class="live-bar" id="liveBar" hidden>
+      <div class="live-head"><span class="live-dot"></span> Live now</div>
+      <div class="live-title" id="liveTitle"></div>
+      <div class="link-row">
+        <a class="pill pill-youtube" href="https://www.youtube.com/channel/UC8aQL-yFS2ZoSkUBeMfYesA/live" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/youtube.svg" alt="">YouTube</a>
+        <a class="pill pill-facebook" href="https://www.facebook.com/100091248925595/" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/facebook.svg" alt="">Facebook</a>
+        <a class="pill pill-x" href="https://x.com/thatSECpodcast" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/x.svg" alt="">X</a>
+      </div>
+    </section>
+
+    <section class="hero hero-home">
       <img src="logo.png" alt="That SEC Podcast">
       <h1>That SEC Podcast</h1>
       <p>Heeey Buddy! SEC football and basketball, every week.</p>
+      <div class="link-row hero-links">
+        <a class="pill pill-gold" href="#watch">&#9654; Watch</a>
+        <a class="pill pill-gold" href="#listen">&#127911; Listen</a>
+        <a class="pill pill-youtube" href="https://www.youtube.com/channel/UC8aQL-yFS2ZoSkUBeMfYesA?sub_confirmation=1" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/youtube.svg" alt="">Subscribe</a>
+      </div>
+    </section>
+
+    <section class="home-section" id="watch">
+      <h2 class="section-head">Latest Episodes</h2>
+      <div class="videos" id="latestVideos">
+        <div class="vid vid-featured"><div class="vid-frame vid-loading"></div></div>
+        <div class="vid"><div class="vid-frame vid-loading"></div></div>
+        <div class="vid"><div class="vid-frame vid-loading"></div></div>
+      </div>
+      <div class="link-row">
+        <a class="pill pill-youtube" href="https://www.youtube.com/channel/UC8aQL-yFS2ZoSkUBeMfYesA?sub_confirmation=1" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/youtube.svg" alt="">Subscribe on YouTube</a>
+        <a class="pill" href="https://www.youtube.com/channel/UC8aQL-yFS2ZoSkUBeMfYesA/videos" target="_blank" rel="noopener">Every episode &rarr;</a>
+      </div>
+    </section>
+
+    <section class="home-section">
+      <h2 class="section-head">Watch Live</h2>
+      <p class="section-note">Live shows stream on YouTube, Facebook and X at the same time. Come hang out in the chat.</p>
+      <div class="link-row">
+        <a class="pill pill-youtube" href="https://www.youtube.com/channel/UC8aQL-yFS2ZoSkUBeMfYesA/streams" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/youtube.svg" alt="">YouTube</a>
+        <a class="pill pill-facebook" href="https://www.facebook.com/100091248925595/" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/facebook.svg" alt="">Facebook</a>
+        <a class="pill pill-x" href="https://x.com/thatSECpodcast" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/x.svg" alt="">X</a>
+      </div>
+    </section>
+
+    <section class="home-section" id="listen">
+      <h2 class="section-head">Listen</h2>
+      <p class="section-note">Every show, as a podcast. Follow it wherever you listen.</p>
+      <iframe class="spotify-embed" src="https://open.spotify.com/embed/show/1KP7irKVrYFeIja0a0NKuR?theme=0" title="That SEC Football Podcast on Spotify" allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+      <div class="link-row">
+        <a class="pill pill-spotify" href="https://open.spotify.com/show/1KP7irKVrYFeIja0a0NKuR" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/spotify.svg" alt="">Spotify</a>
+        <a class="pill pill-apple" href="https://podcasts.apple.com/us/podcast/that-sec-football-podcast/id1276435746" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/applepodcasts.svg" alt="">Apple Podcasts</a>
+        <a class="pill pill-amazon" href="https://music.amazon.com/podcasts/48f7f1a1-db73-4526-835a-5b4ba08e9cc9" target="_blank" rel="noopener">&#127911; Amazon Music</a>
+        <button type="button" class="pill" data-feed="https://feeds.simplecast.com/c2XRrPVA" onclick="copyFeed(this)"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/rss.svg" alt=""><span>Other apps: copy the feed</span></button>
+      </div>
+    </section>
+
+    <section class="home-section">
+      <h2 class="section-head">Follow</h2>
+      <div class="follow-grid">
+        <a class="follow" href="https://x.com/thatSECpodcast" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/x.svg" alt=""><span><strong>That SEC Podcast</strong>@thatSECpodcast</span></a>
+        <a class="follow" href="https://x.com/MichaelWBratton" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/x.svg" alt=""><span><strong>SEC Mike</strong>@MichaelWBratton</span></a>
+        <a class="follow" href="https://x.com/SECcousinShane" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/x.svg" alt=""><span><strong>Cousin Shane</strong>@SECcousinShane</span></a>
+        <a class="follow" href="https://x.com/AthlonSteven" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/x.svg" alt=""><span><strong>Steven Lassan</strong>@AthlonSteven</span></a>
+        <a class="follow" href="https://www.youtube.com/channel/UC8aQL-yFS2ZoSkUBeMfYesA" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/youtube.svg" alt=""><span><strong>YouTube</strong>That SEC Podcast</span></a>
+        <a class="follow" href="https://www.facebook.com/100091248925595/" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/facebook.svg" alt=""><span><strong>Facebook</strong>That SEC Podcast</span></a>
+        <a class="follow" href="https://www.instagram.com/thatsecpodcast/" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/instagram.svg" alt=""><span><strong>Instagram</strong>@thatsecpodcast</span></a>
+        <a class="follow" href="https://discord.gg/XsPnGkxFSM" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/discord.svg" alt=""><span><strong>Discord</strong>Talk ball all week</span></a>
+      </div>
+    </section>
+
+    <section class="home-section">
+      <h2 class="section-head">Support the Show</h2>
+      <div class="cards">
+        <a class="card" href="https://www.youtube.com/channel/UC8aQL-yFS2ZoSkUBeMfYesA/join" target="_blank" rel="noopener">
+          <h2>Become an Official Cousin</h2>
+          <p>Join the channel membership on YouTube.</p>
+        </a>
+        <a class="card" href="https://www.teepublic.com/stores/thatsecpodcast?ref_id=19055" target="_blank" rel="noopener">
+          <h2>Merch</h2>
+          <p>Shirts, hoodies, stickers, mugs and more.</p>
+        </a>
+        <button type="button" class="card card-btn" onclick="shareShow(this.querySelector('h2'))">
+          <h2>Share the Show</h2>
+          <p>Send it to the group chat. Every new listener helps.</p>
+        </button>
+      </div>
     </section>
 
     <section class="cards">
@@ -23,18 +109,14 @@
         <h2>Pick'em Headquarters</h2>
         <p>Pick every SEC football, NFL and SEC hoops game against the hosts and the Cousins.</p>
       </a>
-      <a class="card" href="https://www.youtube.com/channel/UC8aQL-yFS2ZoSkUBeMfYesA">
-        <h2>Watch the Show</h2>
-        <p>Live shows and every episode on YouTube.</p>
-      </a>
       <a class="card" href="https://discord.gg/XsPnGkxFSM">
         <h2>Join the Discord</h2>
         <p>Talk ball with the hosts and the Cousins all week.</p>
       </a>
     </section>
-  
   </main>
   <div id="site-footer"></div>
   <script src="site.js"></script>
+  <script src="home.js"></script>
 </body>
 </html>
