@@ -178,6 +178,13 @@ function rosterRow(p) {
     </li>`;
 }
 
+// Sort keys for the column headers: number, last name, position.
+const ROSTER_SORTS = {
+  num: p => { const n = parseInt(p.jersey, 10); return isNaN(n) ? 999 : n; },
+  name: p => `${p.lastName || (p.fullName || "").split(" ").slice(-1)[0] || ""} ${p.firstName || p.fullName || ""}`.toLowerCase(),
+  pos: p => ((p.position && p.position.abbreviation) || "~").toUpperCase()
+};
+
 async function loadTeamRoster(box) {
   box.innerHTML = `<p class="rc-note">Loading the roster...</p>`;
   const data = await espnTeam("/roster");
@@ -186,16 +193,45 @@ async function loadTeamRoster(box) {
     box.innerHTML = `<div class="rc-head"><h2>Roster</h2></div><p class="rc-note">Couldn't load the roster right now.</p>`;
     return;
   }
-  const num = p => parseInt(p.jersey, 10);
   const total = groups.reduce((n, g) => n + g.items.length, 0);
+  // One sort for every tab; tapping the same column again flips it.
+  let sortBy = "num", desc = false;
+  const sorted = items => {
+    const key = ROSTER_SORTS[sortBy];
+    const tie = ROSTER_SORTS.num;
+    return [...items].sort((a, b) => {
+      const x = key(a), y = key(b);
+      const c = x < y ? -1 : x > y ? 1 : tie(a) - tie(b);
+      return desc ? -c : c;
+    });
+  };
+  const header = () => {
+    const col = (key, label, cls) => `<button type="button" class="ro-sort ${cls}${sortBy === key ? " active" : ""}" data-sort="${key}">${label}${sortBy === key ? (desc ? " &#9662;" : " &#9652;") : ""}</button>`;
+    return `<div class="ro-head">${col("num", "#", "ro-num")}${col("name", "Player", "ro-h-name")}${col("pos", "Pos", "rc-pos")}</div>`;
+  };
+  const draw = () => {
+    box.querySelector(".ro-head").outerHTML = header();
+    box.querySelectorAll(".ro-list").forEach(l => { l.innerHTML = sorted(groups[l.dataset.i].items).map(rosterRow).join(""); });
+  };
   box.innerHTML = `
     <div class="rc-head"><h2>Roster</h2><span class="rc-badge">${total} players</span></div>
     <div class="ro-tabs">${groups.map((g, i) => `<button type="button" class="ro-tab${i ? "" : " active"}" data-i="${i}">${teamEsc(ROSTER_GROUPS[g.position] || g.position)} <span>${g.items.length}</span></button>`).join("")}</div>
-    ${groups.map((g, i) => `<ol class="rc-list ro-list" data-i="${i}"${i ? " hidden" : ""}>${[...g.items].sort((a, b) => (isNaN(num(a)) ? 999 : num(a)) - (isNaN(num(b)) ? 999 : num(b))).map(rosterRow).join("")}</ol>`).join("")}`;
-  box.querySelectorAll(".ro-tab").forEach(btn => btn.addEventListener("click", () => {
-    box.querySelectorAll(".ro-tab").forEach(b => b.classList.toggle("active", b === btn));
-    box.querySelectorAll(".ro-list").forEach(l => { l.hidden = l.dataset.i !== btn.dataset.i; });
-  }));
+    ${header()}
+    ${groups.map((g, i) => `<ol class="rc-list ro-list" data-i="${i}"${i ? " hidden" : ""}></ol>`).join("")}`;
+  draw();
+  box.addEventListener("click", e => {
+    const tab = e.target.closest(".ro-tab");
+    if (tab) {
+      box.querySelectorAll(".ro-tab").forEach(b => b.classList.toggle("active", b === tab));
+      box.querySelectorAll(".ro-list").forEach(l => { l.hidden = l.dataset.i !== tab.dataset.i; });
+      return;
+    }
+    const sort = e.target.closest(".ro-sort");
+    if (!sort) return;
+    if (sort.dataset.sort === sortBy) desc = !desc;
+    else { sortBy = sort.dataset.sort; desc = false; }
+    draw();
+  });
 }
 
 // ---- The page: schedule, roster, then recruiting and the portal ----

@@ -483,3 +483,20 @@ button.vid-frame:hover .vid-play { background: #ff0000; }
 .ro-list[hidden] { display: none; }
 .ro-num { flex: none; width: 2.2rem; color: var(--accent-gold); font-weight: 900; font-size: 0.85rem; }
 .ro-shot { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--bg-card-alt); }
+.ro-head { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0; border-bottom: 1px solid var(--border-color); }
+.ro-sort {
+  padding: 0.15rem 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+.ro-sort.active { color: var(--accent-gold); }
+.ro-head .ro-h-name { flex: 1; padding-left: calc(36px + 0.6rem); }
+.ro-head .rc-pos { text-align: center; }
