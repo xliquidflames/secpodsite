@@ -451,3 +451,47 @@ button.vid-frame:hover .vid-play { background: #ff0000; }
 .rc-source { margin: 0; color: var(--text-muted); font-size: 0.75rem; text-align: center; }
 .rc-source a { color: var(--accent-gold); }
 @media (max-width: 640px) { .rc-cols { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- Team pages: schedule and roster (team.js) ---- */
+.sc-graphic { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin-top: 0.75rem; border-radius: 8px; }
+.sc-graphic[hidden], .sc-save[hidden] { display: none; }
+.sc-save {
+  margin: 0.6rem 0 0.25rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--accent-gold);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent-gold);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.sc-list { margin-top: 0.5rem; }
+.sc-main strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-row img, .sc-nologo { width: 30px; height: 30px; object-fit: contain; flex: none; }
+.sc-where { flex: none; width: 1.4rem; color: var(--text-muted); font-size: 0.8rem; font-weight: 700; text-align: center; }
+.sc-rank { color: var(--text-muted); font-size: 0.75rem; font-weight: 700; }
+.sc-result { flex: none; font-weight: 900; font-size: 0.9rem; }
+.sc-result.win { color: #22c55e; }
+.sc-result.loss { color: #f87171; }
+.sc-result.live { color: var(--accent-gold); font-size: 0.8rem; }
+.sc-when { flex: none; max-width: 45%; color: var(--text-muted); font-size: 0.78rem; text-align: right; }
+.ro-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.75rem 0 0.5rem; }
+.ro-tab {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-card-alt);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ro-tab span { color: var(--text-muted); font-weight: 600; }
+.ro-tab.active { background: var(--accent-gold); border-color: var(--accent-gold); color: #111; }
+.ro-tab.active span { color: #333; }
+.ro-list[hidden] { display: none; }
+.ro-num { flex: none; width: 2.2rem; color: var(--accent-gold); font-weight: 900; font-size: 0.85rem; }
+.ro-shot { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--bg-card-alt); }
