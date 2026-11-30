@@ -117,6 +117,7 @@ async function loadNews() {
     if (box && data.length) {
       box.querySelector(".news-list").innerHTML = data.map(newsCardHtml).join("");
       box.hidden = false;
+      addNewsEditLinks(box);
     }
     return data;
   } catch (e) {

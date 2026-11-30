@@ -246,6 +246,7 @@ async function loadTeamNews(box) {
     if (error || !data.length) return;
     box.innerHTML = `<div class="rc-head"><h2>News</h2></div><div class="news-list">${data.map(newsCardHtml).join("")}</div>`;
     box.hidden = false;
+    addNewsEditLinks(box);
   } catch (e) {}
 }
 

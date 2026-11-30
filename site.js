@@ -105,6 +105,8 @@ async function showAccount() {
   const { data: admin } = await supabaseClient.rpc("is_site_admin");
   if (admin === true) {
     document.getElementById("navLinks").innerHTML = `<span class="nav-admin-links"><a href="${PICKEM_URL}hostpicks.html" class="nav-link">Host Picks</a><a href="${PICKEM_URL}admin.html" class="nav-link">Admin</a><a href="graphics.html" class="nav-link">Graphics</a></span>`;
+    siteIsAdmin = true;
+    addNewsEditLinks(document);
   }
 }
 
@@ -149,6 +151,18 @@ if (siteTeam) {
 }
 
 // ---- News posts (site_news): one card, for the home page and team pages ----
+// Admins get an Edit link on each card, to the form on the admin page.
+let siteIsAdmin = false;
+function addNewsEditLinks(root) {
+  if (!siteIsAdmin) return;
+  root.querySelectorAll(".news-card").forEach(card => {
+    if (card.querySelector(".news-edit")) return;
+    const id = card.id.replace("news-", "");
+    card.querySelector(".news-meta").insertAdjacentHTML("beforeend",
+      `<a class="news-edit" href="${PICKEM_URL}admin.html?edit=${encodeURIComponent(id)}#news">Edit</a>`);
+  });
+}
+
 function newsAgo(iso) {
   const mins = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
   if (mins < 60) return mins <= 1 ? "Just now" : `${mins} min ago`;

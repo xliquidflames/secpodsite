@@ -514,3 +514,4 @@ button.vid-frame:hover .vid-play { background: #ff0000; }
 .news-links:empty { display: none; }
 .news-links .pill { padding: 0.45rem 0.8rem; font-size: 0.85rem; }
 .news-section[hidden], #newsSection[hidden], #teamNews[hidden] { display: none; }
+.news-edit { margin-left: auto; padding: 0.15rem 0.6rem; border: 1px solid var(--accent-gold); border-radius: 999px; color: var(--accent-gold); font-size: 0.75rem; font-weight: 800; text-decoration: none; }
