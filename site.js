@@ -147,3 +147,36 @@ if (siteTeam) {
   script.src = "team.js";
   document.body.appendChild(script);
 }
+
+// ---- News posts (site_news): one card, for the home page and team pages ----
+function newsAgo(iso) {
+  const mins = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  if (mins < 60) return mins <= 1 ? "Just now" : `${mins} min ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours} hr${hours === 1 ? "" : "s"} ago`;
+  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+function newsCardHtml(n) {
+  const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const safe = u => (/^https:\/\//i.test(u || "") ? esc(u) : "");
+  const teams = (n.teams || []).map(name => SITE_TEAMS.find(t => t[3] === name)).filter(Boolean);
+  const link = (url, cls, label) => safe(url) ? `<a class="pill ${cls}" href="${safe(url)}" target="_blank" rel="noopener">${label}</a>` : "";
+  const icon = name => `<img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/${name}.svg" alt="">`;
+  return `
+    <article class="news-card" id="news-${Number(n.id)}">
+      <div class="news-meta">
+        <span class="news-tag">Breaking</span>
+        <span>${esc(newsAgo(n.created_at))}</span>
+        ${teams.map(([page, name, id]) => `<a class="news-team" href="${page}" title="${esc(name)}"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/${id}.png" alt="${esc(name)}"></a>`).join("")}
+      </div>
+      <h3 class="news-headline">${esc(n.headline)}</h3>
+      ${n.details ? `<p class="news-details">${esc(n.details)}</p>` : ""}
+      <div class="link-row news-links">
+        ${link(n.youtube_url, "pill-youtube", `${icon("youtube")}Watch the show`)}
+        ${link(n.x_url, "pill-x", `${icon("x")}On X`)}
+        ${link(n.facebook_url, "pill-facebook", `${icon("facebook")}On Facebook`)}
+        ${link(n.other_url, "", "Read more &rarr;")}
+      </div>
+    </article>`;
+}

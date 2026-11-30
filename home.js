@@ -98,10 +98,35 @@ async function copyFeed(btn) {
 
 loadVideos();
 
-// ---- News ticker: big commits and portal moves from the last 10 days ----
+// ---- News: Mike's posts (site_news, from the admin page) ----
+// The News section shows the last 30 days; the Breaking bar shows posts from
+// the last 3 days first, then big commits and portal moves (last 10 days).
+const NEWS_DAYS_SHOWN = 30;
+const NEWS_BREAKING_DAYS = 3;
 const TICKER_MS = 5000;
 
+async function loadNews() {
+  if (!supabaseClient) return [];
+  const since = new Date(Date.now() - NEWS_DAYS_SHOWN * 864e5).toISOString();
+  try {
+    const { data, error } = await supabaseClient.from("site_news")
+      .select("id, created_at, headline, details, teams, youtube_url, x_url, facebook_url, other_url")
+      .gte("created_at", since).order("created_at", { ascending: false }).limit(6);
+    if (error) throw error;
+    const box = document.getElementById("newsSection");
+    if (box && data.length) {
+      box.querySelector(".news-list").innerHTML = data.map(newsCardHtml).join("");
+      box.hidden = false;
+    }
+    return data;
+  } catch (e) {
+    console.error("site_news", e);
+    return [];
+  }
+}
+
 function tickerText(n) {
+  if (n.kind === "news") return homeEsc(n.headline);
   const stars = `${n.stars}&#9733;`;
   const who = `${stars} ${homeEsc(n.pos)} ${homeEsc(n.name)}`;
   if (n.kind === "commit") return `<b>Commit</b> ${who} picks ${homeEsc(n.team)}`;
@@ -109,14 +134,18 @@ function tickerText(n) {
   return `<b>Portal</b> ${who}: ${homeEsc(n.from)} &rarr; ${homeEsc(n.to)}`;
 }
 
-async function loadTicker() {
+async function loadTicker(newsLoad) {
   const bar = document.getElementById("newsTicker");
   if (!bar || !supabaseClient) return;
-  let items = [];
-  try {
-    const { data, error } = await supabaseClient.functions.invoke("recruiting", { body: { ticker: true } });
-    if (!error && data && Array.isArray(data.ticker)) items = data.ticker;
-  } catch (_) {}
+  const [news, recruiting] = await Promise.all([
+    newsLoad,
+    supabaseClient.functions.invoke("recruiting", { body: { ticker: true } })
+      .then(({ data, error }) => (!error && data && Array.isArray(data.ticker) ? data.ticker : []))
+      .catch(() => [])
+  ]);
+  const fresh = news.filter(n => Date.now() - Date.parse(n.created_at) < NEWS_BREAKING_DAYS * 864e5)
+    .map(n => ({ kind: "news", id: n.id, headline: n.headline }));
+  const items = [...fresh, ...recruiting];
   if (!items.length) return;
   const page = name => (SITE_TEAMS.find(t => t[3] === name) || [])[0] || "#";
   const slot = bar.querySelector(".ticker-item");
@@ -126,7 +155,7 @@ async function loadTicker() {
     slot.classList.remove("in");
     setTimeout(() => {
       slot.innerHTML = tickerText(n);
-      slot.href = page(n.team);
+      slot.href = n.kind === "news" ? `#news-${n.id}` : page(n.team);
       slot.classList.add("in");
     }, 250);
     i++;
@@ -136,4 +165,4 @@ async function loadTicker() {
   if (items.length > 1) setInterval(show, TICKER_MS);
 }
 
-loadTicker();
+loadTicker(loadNews());

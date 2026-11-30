@@ -234,13 +234,28 @@ async function loadTeamRoster(box) {
   });
 }
 
-// ---- The page: schedule, roster, then recruiting and the portal ----
+// ---- News: Mike's posts tagged with this team, the last 30 days ----
+async function loadTeamNews(box) {
+  if (!supabaseClient) return;
+  try {
+    const since = new Date(Date.now() - 30 * 864e5).toISOString();
+    const { data, error } = await supabaseClient.from("site_news")
+      .select("id, created_at, headline, details, teams, youtube_url, x_url, facebook_url, other_url")
+      .contains("teams", [siteTeam[3]]).gte("created_at", since)
+      .order("created_at", { ascending: false }).limit(5);
+    if (error || !data.length) return;
+    box.innerHTML = `<div class="rc-head"><h2>News</h2></div><div class="news-list">${data.map(newsCardHtml).join("")}</div>`;
+    box.hidden = false;
+  } catch (e) {}
+}
+
+// ---- The page: news, schedule, roster, then recruiting and the portal ----
 (function buildTeamPage() {
   const head = document.querySelector(".page-head");
   if (!head) return;
   const wrap = document.createElement("div");
   wrap.className = "rc";
-  wrap.innerHTML = `<section class="rc-card" id="teamSchedule"></section><section class="rc-card" id="teamRoster"></section><div class="rc" id="teamRecruiting"></div>`;
+  wrap.innerHTML = `<section class="rc-card" id="teamNews" hidden></section><section class="rc-card" id="teamSchedule"></section><section class="rc-card" id="teamRoster"></section><div class="rc" id="teamRecruiting"></div>`;
   head.after(wrap);
   // The graphic's fonts (Anton, Archivo Black), as on the graphics page.
   const fonts = document.createElement("link");
@@ -251,6 +266,7 @@ async function loadTeamRoster(box) {
   graphic.src = "schedule-graphic.js";
   graphic.onload = graphic.onerror = () => loadTeamSchedule(document.getElementById("teamSchedule"));
   document.body.appendChild(graphic);
+  loadTeamNews(document.getElementById("teamNews"));
   loadTeamRoster(document.getElementById("teamRoster"));
   loadTeamRecruiting(document.getElementById("teamRecruiting"));
 })();
