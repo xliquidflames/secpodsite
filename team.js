@@ -153,31 +153,11 @@ async function loadTeamSchedule(box) {
   box.innerHTML = `
     <div class="rc-head"><h2>${TEAM_SEASON} Schedule</h2>${record ? `<span class="rc-badge">${teamEsc(record)}</span>` : ""}</div>
     <canvas class="sc-graphic" width="1920" height="1080" hidden></canvas>
-    <button type="button" class="sc-save" hidden onclick="saveScheduleGraphic(this)">Save the graphic</button>
     <ol class="rc-list sc-list">${events.map(scheduleRow).join("")}</ol>`;
   const canvas = box.querySelector(".sc-graphic");
   if (typeof drawTeamScheduleGraphic === "function") {
     const drawn = await drawTeamScheduleGraphic(canvas, TEAM_ID, { events }).catch(() => false);
-    if (drawn) { canvas.hidden = false; box.querySelector(".sc-save").hidden = false; }
-  }
-}
-
-function saveScheduleGraphic(btn) {
-  const canvas = document.querySelector(".sc-graphic");
-  try {
-    canvas.toBlob(blob => {
-      if (!blob) return;
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${siteTeam[0].replace(/^team-|\.html$/g, "")}-${TEAM_SEASON}-schedule.png`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    }, "image/png");
-  } catch (e) {
-    btn.textContent = "ESPN's logos block saving here. Take a screenshot instead.";
-    btn.disabled = true;
+    if (drawn) canvas.hidden = false;
   }
 }
 

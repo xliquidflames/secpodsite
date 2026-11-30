@@ -454,19 +454,7 @@ button.vid-frame:hover .vid-play { background: #ff0000; }
 
 /* ---- Team pages: schedule and roster (team.js) ---- */
 .sc-graphic { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin-top: 0.75rem; border-radius: 8px; }
-.sc-graphic[hidden], .sc-save[hidden] { display: none; }
-.sc-save {
-  margin: 0.6rem 0 0.25rem;
-  padding: 0.45rem 0.9rem;
-  border: 1px solid var(--accent-gold);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--accent-gold);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 800;
-  cursor: pointer;
-}
+.sc-graphic[hidden] { display: none; }
 .sc-list { margin-top: 0.5rem; }
 .sc-main strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sc-row img, .sc-nologo { width: 30px; height: 30px; object-fit: contain; flex: none; }
