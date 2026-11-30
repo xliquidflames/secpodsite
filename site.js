@@ -14,24 +14,24 @@ const SUPABASE_KEY = "sb_publishable_DW2n3YQdAW6jEYNTP-Jm4Q_ejgFJ7nd";
 const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const SITE_LOGO = id => `https://a.espncdn.com/i/teamlogos/ncaa/500/${id}.png`;
 
-// [page, name, ESPN team id]
+// [page, name, ESPN team id, CollegeFootballData name]
 const SITE_TEAMS = [
-  ["team-alabama.html", "Alabama Crimson Tide", 333],
-  ["team-arkansas.html", "Arkansas Razorbacks", 8],
-  ["team-auburn.html", "Auburn Tigers", 2],
-  ["team-florida.html", "Florida Gators", 57],
-  ["team-georgia.html", "Georgia Bulldogs", 61],
-  ["team-kentucky.html", "Kentucky Wildcats", 96],
-  ["team-lsu.html", "LSU Tigers", 99],
-  ["team-ole-miss.html", "Ole Miss Rebels", 145],
-  ["team-mississippi-state.html", "Mississippi State Bulldogs", 344],
-  ["team-missouri.html", "Missouri Tigers", 142],
-  ["team-oklahoma.html", "Oklahoma Sooners", 201],
-  ["team-south-carolina.html", "South Carolina Gamecocks", 2579],
-  ["team-tennessee.html", "Tennessee Volunteers", 2633],
-  ["team-texas.html", "Texas Longhorns", 251],
-  ["team-texas-am.html", "Texas A&M Aggies", 245],
-  ["team-vanderbilt.html", "Vanderbilt Commodores", 238]
+  ["team-alabama.html", "Alabama Crimson Tide", 333, "Alabama"],
+  ["team-arkansas.html", "Arkansas Razorbacks", 8, "Arkansas"],
+  ["team-auburn.html", "Auburn Tigers", 2, "Auburn"],
+  ["team-florida.html", "Florida Gators", 57, "Florida"],
+  ["team-georgia.html", "Georgia Bulldogs", 61, "Georgia"],
+  ["team-kentucky.html", "Kentucky Wildcats", 96, "Kentucky"],
+  ["team-lsu.html", "LSU Tigers", 99, "LSU"],
+  ["team-ole-miss.html", "Ole Miss Rebels", 145, "Ole Miss"],
+  ["team-mississippi-state.html", "Mississippi State Bulldogs", 344, "Mississippi State"],
+  ["team-missouri.html", "Missouri Tigers", 142, "Missouri"],
+  ["team-oklahoma.html", "Oklahoma Sooners", 201, "Oklahoma"],
+  ["team-south-carolina.html", "South Carolina Gamecocks", 2579, "South Carolina"],
+  ["team-tennessee.html", "Tennessee Volunteers", 2633, "Tennessee"],
+  ["team-texas.html", "Texas Longhorns", 251, "Texas"],
+  ["team-texas-am.html", "Texas A&M Aggies", 245, "Texas A&M"],
+  ["team-vanderbilt.html", "Vanderbilt Commodores", 238, "Vanderbilt"]
 ];
 
 // [page, name]
@@ -139,3 +139,11 @@ function toggleSub(btn) {
 document.addEventListener("click", e => {
   if (!e.target.closest(".has-sub")) document.querySelectorAll(".has-sub.open").forEach(el => el.classList.remove("open"));
 });
+
+// Team pages: recruiting and the transfer portal (team.js).
+const siteTeam = SITE_TEAMS.find(([page]) => location.pathname.endsWith(`/${page}`));
+if (siteTeam) {
+  const script = document.createElement("script");
+  script.src = "team.js";
+  document.body.appendChild(script);
+}

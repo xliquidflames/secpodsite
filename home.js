@@ -97,3 +97,43 @@ async function copyFeed(btn) {
 }
 
 loadVideos();
+
+// ---- News ticker: big commits and portal moves from the last 10 days ----
+const TICKER_MS = 5000;
+
+function tickerText(n) {
+  const stars = `${n.stars}&#9733;`;
+  const who = `${stars} ${homeEsc(n.pos)} ${homeEsc(n.name)}`;
+  if (n.kind === "commit") return `<b>Commit</b> ${who} picks ${homeEsc(n.team)}`;
+  if (n.kind === "entered") return `<b>Portal</b> ${who} leaves ${homeEsc(n.from)}`;
+  return `<b>Portal</b> ${who}: ${homeEsc(n.from)} &rarr; ${homeEsc(n.to)}`;
+}
+
+async function loadTicker() {
+  const bar = document.getElementById("newsTicker");
+  if (!bar || !supabaseClient) return;
+  let items = [];
+  try {
+    const { data, error } = await supabaseClient.functions.invoke("recruiting", { body: { ticker: true } });
+    if (!error && data && Array.isArray(data.ticker)) items = data.ticker;
+  } catch (_) {}
+  if (!items.length) return;
+  const page = name => (SITE_TEAMS.find(t => t[3] === name) || [])[0] || "#";
+  const slot = bar.querySelector(".ticker-item");
+  let i = 0;
+  const show = () => {
+    const n = items[i % items.length];
+    slot.classList.remove("in");
+    setTimeout(() => {
+      slot.innerHTML = tickerText(n);
+      slot.href = page(n.team);
+      slot.classList.add("in");
+    }, 250);
+    i++;
+  };
+  bar.hidden = false;
+  show();
+  if (items.length > 1) setInterval(show, TICKER_MS);
+}
+
+loadTicker();
