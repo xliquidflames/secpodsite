@@ -164,6 +164,7 @@ if (siteTeam) {
 // ---- News posts (site_news): one card, for the home page and team pages ----
 // Admins get an Edit link on each card, to the form on the admin page.
 let siteIsAdmin = false;
+const NEWS_FRESH_HOURS = 6;
 function addNewsEditLinks(root) {
   if (!siteIsAdmin) return;
   root.querySelectorAll(".news-card").forEach(card => {
@@ -187,11 +188,13 @@ function newsCardHtml(n) {
   const safe = u => (/^https:\/\//i.test(u || "") ? esc(u) : "");
   const teams = (n.teams || []).map(name => SITE_TEAMS.find(t => t[3] === name)).filter(Boolean);
   const link = (url, cls, label) => safe(url) ? `<a class="pill ${cls}" href="${safe(url)}" target="_blank" rel="noopener">${label}</a>` : "";
+  // "Breaking" for the first 6 hours, then just "News".
+  const fresh = Date.now() - Date.parse(n.created_at) < NEWS_FRESH_HOURS * 3600000;
   const icon = name => `<img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/${name}.svg" alt="">`;
   return `
     <article class="news-card" id="news-${Number(n.id)}">
       <div class="news-meta">
-        <span class="news-tag">Breaking</span>
+        ${fresh ? `<span class="news-tag">Breaking</span>` : `<span class="news-tag news-tag-old">News</span>`}
         <span>${esc(newsAgo(n.created_at))}</span>
         ${teams.map(([page, name, id]) => `<a class="news-team" href="${page}" title="${esc(name)}"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/${id}.png" alt="${esc(name)}"></a>`).join("")}
       </div>

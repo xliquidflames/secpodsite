@@ -100,9 +100,9 @@ loadVideos();
 
 // ---- News: Mike's posts (site_news, from the admin page) ----
 // The News section shows the last 30 days; the Breaking bar shows posts from
-// the last 3 days first, then big commits and portal moves (last 10 days).
+// the last day first, then big commits and portal moves (last 10 days).
 const NEWS_DAYS_SHOWN = 30;
-const NEWS_BREAKING_DAYS = 3;
+const NEWS_BREAKING_DAYS = 1;
 const TICKER_MS = 5000;
 
 async function loadNews() {
