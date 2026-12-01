@@ -99,23 +99,19 @@ async function copyFeed(btn) {
 loadVideos();
 
 // ---- News: Mike's posts (site_news, from the admin page) ----
-// The News section shows the last 30 days; the Breaking bar shows posts from
-// the last day first, then big commits and portal moves (last 10 days).
-const NEWS_DAYS_SHOWN = 30;
-const NEWS_BREAKING_DAYS = 1;
+// Timing rules are in site.js (NEWS_FRESH_HOURS and the rest). The bar
+// shows posts first, then big commits and portal moves (last 10 days).
 const TICKER_MS = 5000;
 
 async function loadNews() {
   if (!supabaseClient) return [];
-  const since = new Date(Date.now() - NEWS_DAYS_SHOWN * 864e5).toISOString();
   try {
     const { data, error } = await supabaseClient.from("site_news")
-      .select("id, created_at, headline, details, teams, youtube_url, x_url, facebook_url, other_url")
-      .gte("created_at", since).order("created_at", { ascending: false }).limit(6);
+      .select(NEWS_FIELDS).order("created_at", { ascending: false }).limit(30);
     if (error) throw error;
     const box = document.getElementById("newsSection");
     if (box && data.length) {
-      box.querySelector(".news-list").innerHTML = data.map(newsCardHtml).join("");
+      box.querySelector(".news-list").outerHTML = `<div class="news-wrap">${newsListHtml(data)}</div>`;
       box.hidden = false;
       addNewsEditLinks(box);
     }
@@ -128,6 +124,7 @@ async function loadNews() {
 
 function tickerText(n) {
   if (n.kind === "news") return homeEsc(n.headline);
+  // Commits and portal moves keep the red Breaking label.
   const stars = `${n.stars}&#9733;`;
   const who = `${stars} ${homeEsc(n.pos)} ${homeEsc(n.name)}`;
   if (n.kind === "commit") return `<b>Commit</b> ${who} picks ${homeEsc(n.team)}`;
@@ -144,18 +141,22 @@ async function loadTicker(newsLoad) {
       .then(({ data, error }) => (!error && data && Array.isArray(data.ticker) ? data.ticker : []))
       .catch(() => [])
   ]);
-  const fresh = news.filter(n => Date.now() - Date.parse(n.created_at) < NEWS_BREAKING_DAYS * 864e5)
-    .map(n => ({ kind: "news", id: n.id, headline: n.headline }));
+  const fresh = news.filter(n => newsHours(n) < NEWS_BAR_HOURS)
+    .map(n => ({ kind: "news", id: n.id, headline: n.headline, breaking: newsHours(n) < NEWS_FRESH_HOURS }));
   const items = [...fresh, ...recruiting];
   if (!items.length) return;
   const page = name => (SITE_TEAMS.find(t => t[3] === name) || [])[0] || "#";
   const slot = bar.querySelector(".ticker-item");
+  const label = bar.querySelector(".ticker-label");
   let i = 0;
   const show = () => {
     const n = items[i % items.length];
     slot.classList.remove("in");
     setTimeout(() => {
       slot.innerHTML = tickerText(n);
+      const old = n.kind === "news" && !n.breaking;
+      label.innerHTML = old ? "News" : "&#128680; Breaking";
+      label.classList.toggle("ticker-label-old", old);
       slot.href = n.kind === "news" ? `#news-${n.id}` : page(n.team);
       slot.classList.add("in");
     }, 250);

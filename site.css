@@ -529,3 +529,8 @@ button.vid-frame:hover .vid-play { background: #ff0000; }
 .power-bar img { width: 100%; max-width: 38px; aspect-ratio: 1; object-fit: contain; }
 .power-bar a:hover, .power-bar a.here { background: rgba(251, 191, 36, 0.25); }
 .news-tag-old { background: var(--bg-card-alt); color: var(--text-muted); border: 1px solid var(--border-color); }
+.ticker-label-old { background: var(--bg-card-alt); color: var(--text-muted); border: 1px solid var(--border-color); }
+.news-archive { margin-top: 0.75rem; }
+.news-archive summary { cursor: pointer; padding: 0.5rem 0; color: var(--text-muted); font-weight: 800; }
+.news-archive summary span { color: var(--text-muted); font-weight: 600; }
+.news-archive .news-list { margin-top: 0.5rem; }

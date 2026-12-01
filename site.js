@@ -164,7 +164,25 @@ if (siteTeam) {
 // ---- News posts (site_news): one card, for the home page and team pages ----
 // Admins get an Edit link on each card, to the form on the admin page.
 let siteIsAdmin = false;
+// A post is "Breaking" (red) for 6 hours, then "News" (gray). It's in the
+// home page's rotating bar for 48 hours, and in the News lists for 10
+// days; after that it moves to Archived News, closed until tapped.
 const NEWS_FRESH_HOURS = 6;
+const NEWS_BAR_HOURS = 48;
+const NEWS_RECENT_DAYS = 10;
+const NEWS_FIELDS = "id, created_at, headline, details, teams, youtube_url, x_url, facebook_url, other_url";
+const newsHours = n => (Date.now() - Date.parse(n.created_at)) / 3600000;
+
+// The News list: recent posts, then the rest under Archived News.
+function newsListHtml(posts) {
+  const recent = posts.filter(n => newsHours(n) < NEWS_RECENT_DAYS * 24);
+  const old = posts.filter(n => newsHours(n) >= NEWS_RECENT_DAYS * 24);
+  return `${recent.length ? `<div class="news-list">${recent.map(newsCardHtml).join("")}</div>` : ""}
+    ${old.length ? `<details class="news-archive"${recent.length ? "" : " open"}>
+      <summary>Archived News <span>${old.length}</span></summary>
+      <div class="news-list">${old.map(newsCardHtml).join("")}</div>
+    </details>` : ""}`;
+}
 function addNewsEditLinks(root) {
   if (!siteIsAdmin) return;
   root.querySelectorAll(".news-card").forEach(card => {
@@ -189,7 +207,7 @@ function newsCardHtml(n) {
   const teams = (n.teams || []).map(name => SITE_TEAMS.find(t => t[3] === name)).filter(Boolean);
   const link = (url, cls, label) => safe(url) ? `<a class="pill ${cls}" href="${safe(url)}" target="_blank" rel="noopener">${label}</a>` : "";
   // "Breaking" for the first 6 hours, then just "News".
-  const fresh = Date.now() - Date.parse(n.created_at) < NEWS_FRESH_HOURS * 3600000;
+  const fresh = newsHours(n) < NEWS_FRESH_HOURS;
   const icon = name => `<img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/${name}.svg" alt="">`;
   return `
     <article class="news-card" id="news-${Number(n.id)}">
