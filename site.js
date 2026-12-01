@@ -34,6 +34,12 @@ const SITE_TEAMS = [
   ["team-vanderbilt.html", "Vanderbilt Commodores", 238, "Vanderbilt"]
 ];
 
+// Mike's SEC Power Rankings, best first: "If they met on a neutral site
+// right now, who wins?" The bar under the menu shows them in this order.
+// To change it, reorder these names (the last part of each SITE_TEAMS line).
+const POWER_RANKINGS = ["Georgia", "Texas", "Tennessee", "Oklahoma", "Auburn", "Alabama", "Ole Miss", "LSU",
+  "Missouri", "Florida", "Kentucky", "South Carolina", "Texas A&M", "Arkansas", "Vanderbilt", "Mississippi State"];
+
 // [page, name]
 const SITE_CONTACT = [
   ["newsletter.html", "Newsletter"],
@@ -73,6 +79,10 @@ document.getElementById("site-header").outerHTML = `
       <span id="navLinks"><a href="${DISCORD_URL}" class="nav-link" target="_blank" rel="noopener noreferrer"><img src="discord.png" alt="" class="nav-discord-icon">Join Our Discord</a></span>
       <span class="account-bar" id="accountBar"></span>
     </div>
+    <nav class="power-bar" aria-label="Mike's SEC Power Rankings">
+      ${POWER_RANKINGS.map(name => SITE_TEAMS.find(t => t[3] === name)).filter(Boolean).map(([page, name, id], i) =>
+        `<a href="${page}" title="#${i + 1} ${siteEsc(name)}"${location.pathname.endsWith(`/${page}`) ? ' class="here" aria-current="page"' : ""}><img src="${SITE_LOGO(id)}" alt="#${i + 1} ${siteEsc(name)}"></a>`).join("")}
+    </nav>
   </header>
   <div class="menu-shade" onclick="toggleMenu(false)"></div>`;
 
