@@ -37,7 +37,6 @@ const SITE_TEAMS = [
 // Mike's SEC Power Rankings, best first: "If they met on a neutral site
 // right now, who wins?" The bar under the menu shows them in this order.
 // To change it, reorder these names (the last part of each SITE_TEAMS line).
-// The bar uses ESPN's logos made for dark backgrounds, or the usual ones.
 const POWER_RANKINGS = ["Georgia", "Texas", "Tennessee", "Oklahoma", "Auburn", "Alabama", "Ole Miss", "LSU",
   "Missouri", "Florida", "Kentucky", "South Carolina", "Texas A&M", "Arkansas", "Vanderbilt", "Mississippi State"];
 
@@ -82,7 +81,7 @@ document.getElementById("site-header").outerHTML = `
     </div>
     <nav class="power-bar" aria-label="Mike's SEC Power Rankings">
       ${POWER_RANKINGS.map(name => SITE_TEAMS.find(t => t[3] === name)).filter(Boolean).map(([page, name, id], i) =>
-        `<a href="${page}" title="#${i + 1} ${siteEsc(name)}"${location.pathname.endsWith(`/${page}`) ? ' class="here" aria-current="page"' : ""}><img src="https://a.espncdn.com/i/teamlogos/ncaa/500-dark/${id}.png" onerror="this.onerror=null;this.src='${SITE_LOGO(id)}'" alt="#${i + 1} ${siteEsc(name)}"></a>`).join("")}
+        `<a href="${page}" title="#${i + 1} ${siteEsc(name)}"${location.pathname.endsWith(`/${page}`) ? ' class="here" aria-current="page"' : ""}><img src="${SITE_LOGO(id)}" alt="#${i + 1} ${siteEsc(name)}"></a>`).join("")}
     </nav>
   </header>
   <div class="menu-shade" onclick="toggleMenu(false)"></div>`;

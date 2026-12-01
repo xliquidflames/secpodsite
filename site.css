@@ -534,3 +534,9 @@ button.vid-frame:hover .vid-play { background: #ff0000; }
 .news-archive summary { cursor: pointer; padding: 0.5rem 0; color: var(--text-muted); font-weight: 800; }
 .news-archive summary span { color: var(--text-muted); font-weight: 600; }
 .news-archive .news-list { margin-top: 0.5rem; }
+
+/* ---- Team logos: the Pick'em's thin white glow, so dark logos show on the
+   dark background ---- */
+.power-bar img, .page-head .team-logo, .sub img, .sc-row img, .news-team img {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.7)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.25));
+}
