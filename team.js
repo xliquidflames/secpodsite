@@ -234,6 +234,71 @@ async function loadTeamRoster(box) {
   });
 }
 
+// ---- Next season: SEC opponents now, dates as ESPN gets them ----
+// The SEC set every team's 2026-29 conference opponents and sites in
+// September 2025; dates come out about a year ahead. Until ESPN lists the
+// season, the card shows this list. Once ESPN has games, those show (with
+// dates, and times when set), and any SEC game ESPN doesn't have yet stays
+// listed as "date TBD".
+// [home, away]; "@Tampa" marks a neutral site.
+const NEXT_SEC_OPPONENTS = {
+  2027: {
+    "Alabama": [["Florida", "Mississippi State", "Missouri", "Tennessee", "Texas"], ["Arkansas", "Auburn", "Ole Miss", "Oklahoma"]],
+    "Arkansas": [["Alabama", "Kentucky", "Ole Miss", "Texas"], ["Florida", "LSU", "Mississippi State", "Missouri", "Oklahoma"]],
+    "Auburn": [["Alabama", "Georgia", "Oklahoma", "South Carolina", "Texas A&M"], ["Kentucky", "Missouri", "Texas", "Vanderbilt"]],
+    "Florida": [["Arkansas", "Georgia@Tampa", "Kentucky", "LSU", "Texas A&M"], ["Alabama", "Mississippi State", "South Carolina", "Tennessee"]],
+    "Georgia": [["LSU", "Mississippi State", "South Carolina", "Tennessee"], ["Auburn", "Florida@Tampa", "Kentucky", "Texas A&M", "Texas"]],
+    "Kentucky": [["Auburn", "Georgia", "Mississippi State", "South Carolina", "Tennessee"], ["Arkansas", "Florida", "Ole Miss", "Texas"]],
+    "LSU": [["Arkansas", "Missouri", "Oklahoma", "Ole Miss", "Vanderbilt"], ["Florida", "Georgia", "South Carolina", "Texas A&M"]],
+    "Mississippi State": [["Arkansas", "Florida", "Ole Miss", "Texas A&M"], ["Alabama", "Georgia", "Kentucky", "Tennessee", "Vanderbilt"]],
+    "Missouri": [["Arkansas", "Auburn", "Tennessee", "Vanderbilt"], ["Alabama", "LSU", "Oklahoma", "South Carolina", "Texas A&M"]],
+    "Oklahoma": [["Alabama", "Arkansas", "Missouri", "Tennessee"], ["Auburn", "LSU", "Ole Miss", "Texas@Dallas", "Vanderbilt"]],
+    "Ole Miss": [["Alabama", "Kentucky", "Oklahoma", "South Carolina"], ["Arkansas", "LSU", "Mississippi State", "Tennessee", "Texas A&M"]],
+    "South Carolina": [["Florida", "LSU", "Missouri", "Texas"], ["Auburn", "Georgia", "Kentucky", "Ole Miss", "Vanderbilt"]],
+    "Tennessee": [["Florida", "Mississippi State", "Ole Miss", "Vanderbilt"], ["Alabama", "Georgia", "Kentucky", "Missouri", "Oklahoma"]],
+    "Texas": [["Auburn", "Georgia", "Kentucky", "Oklahoma@Dallas", "Texas A&M"], ["Alabama", "Arkansas", "South Carolina", "Vanderbilt"]],
+    "Texas A&M": [["Georgia", "LSU", "Missouri", "Ole Miss", "Vanderbilt"], ["Auburn", "Florida", "Mississippi State", "Texas"]],
+    "Vanderbilt": [["Auburn", "Mississippi State", "Oklahoma", "South Carolina", "Texas"], ["LSU", "Missouri", "Tennessee", "Texas A&M"]]
+  }
+};
+
+function nextOpponentRow(entry, home) {
+  const [name, site] = entry.split("@");
+  const team = SITE_TEAMS.find(t => t[3] === name);
+  const where = site ? "vs" : home ? "vs" : "@";
+  return `
+    <li class="rc-row sc-row">
+      <span class="sc-where">${where}</span>
+      ${team ? `<img src="https://a.espncdn.com/i/teamlogos/ncaa/500/${team[2]}.png" alt="" loading="lazy">` : `<span class="sc-nologo"></span>`}
+      <span class="rc-main sc-main"><strong>${team ? `<a href="${team[0]}">${teamEsc(name)}</a>` : teamEsc(name)}</strong>${site ? `<span>in ${teamEsc(site)}</span>` : ""}</span>
+      <span class="sc-when">Date TBD</span>
+    </li>`;
+}
+
+async function loadNextSeason(box) {
+  const year = TEAM_SEASON + 1;
+  const list = NEXT_SEC_OPPONENTS[year] && NEXT_SEC_OPPONENTS[year][siteTeam[3]];
+  const espn = await espnTeam(`/schedule?season=${year}`);
+  const events = ((espn && espn.events) || []).filter(ev => (ev.season || {}).year === undefined || ev.season.year === year)
+    .sort((a, b) => new Date(a.date) - new Date(b.date));
+  if (!list && !events.length) return;
+
+  // SEC games ESPN doesn't list yet.
+  const listed = new Set(events.flatMap(ev => ((ev.competitions || [])[0] || {}).competitors || [])
+    .map(c => String((c.team && c.team.id) || "")));
+  const missing = list ? [...list[0].map(e => [e, true]), ...list[1].map(e => [e, false])]
+    .filter(([e]) => { const t = SITE_TEAMS.find(x => x[3] === e.split("@")[0]); return !t || !listed.has(String(t[2])); }) : [];
+
+  const homes = missing.filter(([e, h]) => h && !e.includes("@")), aways = missing.filter(([e, h]) => !h && !e.includes("@")), neutral = missing.filter(([e]) => e.includes("@"));
+  const group = (label, rows) => rows.length ? `<h3 class="sc-sub">${label} <span>${rows.length}</span></h3><ol class="rc-list sc-list">${rows.map(([e, h]) => nextOpponentRow(e, h)).join("")}</ol>` : "";
+  box.innerHTML = `
+    <div class="rc-head"><h2>${year} Schedule</h2>${events.length ? "" : `<span class="rc-badge">SEC opponents</span>`}</div>
+    ${events.length ? `<ol class="rc-list sc-list">${events.map(scheduleRow).join("")}</ol>` : ""}
+    ${missing.length ? `${events.length ? `<h3 class="sc-sub">More SEC games, dates TBD</h3>` : ""}${group("Home", homes)}${group("Away", aways)}${group("Neutral site", neutral)}` : ""}
+    <p class="rc-source">${events.length ? "Dates from ESPN as they're announced." : "Dates come out about a year ahead. They'll show here when ESPN has them."}</p>`;
+  box.hidden = false;
+}
+
 // ---- News: Mike's posts tagged with this team (recent, then archived) ----
 async function loadTeamNews(box) {
   if (!supabaseClient) return;
@@ -254,7 +319,7 @@ async function loadTeamNews(box) {
   if (!head) return;
   const wrap = document.createElement("div");
   wrap.className = "rc";
-  wrap.innerHTML = `<section class="rc-card" id="teamNews" hidden></section><section class="rc-card" id="teamSchedule"></section><section class="rc-card" id="teamRoster"></section><div class="rc" id="teamRecruiting"></div>`;
+  wrap.innerHTML = `<section class="rc-card" id="teamNews" hidden></section><section class="rc-card" id="teamSchedule"></section><section class="rc-card" id="teamNext" hidden></section><section class="rc-card" id="teamRoster"></section><div class="rc" id="teamRecruiting"></div>`;
   head.after(wrap);
   // The graphic's fonts (Anton, Archivo Black), as on the graphics page.
   const fonts = document.createElement("link");
@@ -266,6 +331,7 @@ async function loadTeamNews(box) {
   graphic.onload = graphic.onerror = () => loadTeamSchedule(document.getElementById("teamSchedule"));
   document.body.appendChild(graphic);
   loadTeamNews(document.getElementById("teamNews"));
+  loadNextSeason(document.getElementById("teamNext"));
   loadTeamRoster(document.getElementById("teamRoster"));
   loadTeamRecruiting(document.getElementById("teamRecruiting"));
 })();

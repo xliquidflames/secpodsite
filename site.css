@@ -540,3 +540,7 @@ button.vid-frame:hover .vid-play { background: #ff0000; }
 .power-bar img, .page-head .team-logo, .sub img, .sc-row img, .news-team img {
   filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.7)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.25));
 }
+#teamNext[hidden] { display: none; }
+.sc-sub { margin: 0.9rem 0 0.1rem; font-size: 0.95rem; }
+.sc-sub span { color: var(--text-muted); font-weight: 600; }
+.sc-main a { color: inherit; text-decoration: none; }
