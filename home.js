@@ -157,9 +157,9 @@ async function loadTicker(newsLoad) {
       const old = n.kind === "news" && !n.breaking;
       label.innerHTML = old ? "News" : "&#128680; Breaking";
       label.classList.toggle("ticker-label-old", old);
-      slot.href = n.kind === "news" ? `#news-${n.id}` : page(n.team);
-      // A commit opens the whole SEC class, with that player marked.
-      slot.onclick = n.kind === "commit" ? e => { e.preventDefault(); openSigning(n.name); } : null;
+      // A commit opens the Signing Class page with that player marked.
+      slot.href = n.kind === "news" ? `#news-${n.id}`
+        : n.kind === "commit" ? `recruiting.html?p=${encodeURIComponent(n.name)}` : page(n.team);
       slot.classList.add("in");
     }, 250);
     i++;
@@ -167,118 +167,6 @@ async function loadTicker(newsLoad) {
   bar.hidden = false;
   show();
   if (items.length > 1) setInterval(show, TICKER_MS);
-}
-
-// ---- Signing Class: every SEC commit in one sortable list ----
-// Opened from a commit in the ticker. Data from the "recruiting" Edge
-// Function ({ all: true }), which reads its own 6-hour cache.
-let signingData = null;
-const SIGN_SORTS = {
-  stars: (a, b) => b.stars - a.stars || b.rating - a.rating,
-  team: (a, b) => a.team.localeCompare(b.team) || SIGN_SORTS.stars(a, b),
-  name: (a, b) => lastName(a.name).localeCompare(lastName(b.name)) || a.name.localeCompare(b.name),
-  pos: (a, b) => a.pos.localeCompare(b.pos) || SIGN_SORTS.stars(a, b)
-};
-// "Mark Matthews Jr." sorts under Matthews.
-function lastName(name) {
-  const parts = String(name || "").trim().split(/\s+/).filter(w => !/^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(w));
-  return (parts[parts.length - 1] || "").toLowerCase();
-}
-
-async function openSigning(mark) {
-  let box = document.getElementById("signingModal");
-  if (!box) {
-    box = document.createElement("div");
-    box.id = "signingModal";
-    box.className = "sg-modal";
-    box.addEventListener("click", e => { if (e.target === box || e.target.closest(".sg-close")) closeSigning(); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") closeSigning(); });
-    document.body.appendChild(box);
-  }
-  box.innerHTML = `<div class="sg-panel"><button type="button" class="sg-close" aria-label="Close">&times;</button><p class="rc-note">Loading the SEC class...</p></div>`;
-  box.hidden = false;
-  document.body.style.overflow = "hidden";
-  try {
-    if (!signingData) {
-      const { data, error } = await supabaseClient.functions.invoke("recruiting", { body: { all: true } });
-      if (error || !data || !Array.isArray(data.recruits)) throw error || new Error("No list");
-      signingData = data;
-    }
-  } catch (e) {
-    console.error("recruiting", e);
-    box.querySelector(".rc-note").textContent = "Couldn't load the list right now.";
-    return;
-  }
-  renderSigning(box, mark);
-}
-
-function closeSigning() {
-  const box = document.getElementById("signingModal");
-  if (!box || box.hidden) return;
-  box.hidden = true;
-  document.body.style.overflow = "";
-}
-
-function renderSigning(box, mark) {
-  const { recruits, ranks, classYear } = signingData;
-  let sortBy = "stars", desc = false, team = "";
-  const teamOf = name => SITE_TEAMS.find(t => t[3] === name) || [];
-  const stars = n => n ? `<span class="rc-stars s${n}">${"&#9733;".repeat(n)}</span>` : `<span class="rc-stars">NR</span>`;
-  const row = r => {
-    const [page, , id] = teamOf(r.team);
-    const from = [r.school, [r.city, r.state].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
-    return `
-      <li class="rc-row${r.name === mark ? " sg-mark" : ""}">
-        ${stars(r.stars)}
-        <span class="rc-main"><strong>${homeEsc(r.name)}</strong><span>${homeEsc(from)}</span></span>
-        <span class="rc-pos">${homeEsc(r.pos)}</span>
-        <a class="sg-team" href="${page || "#"}" title="${homeEsc(r.team)}">${id ? `<img src="${SITE_LOGO(id)}" alt="">` : ""}<span>${homeEsc(r.team)}</span></a>
-      </li>`;
-  };
-  const counts = list => [5, 4, 3].map(n => [n, list.filter(r => r.stars === n).length]).filter(([, c]) => c)
-    .map(([n, c]) => `<span class="rc-count"><span class="rc-stars s${n}">${n}&#9733;</span> ${c}</span>`).join("");
-  const teamsWith = [...new Set(recruits.map(r => r.team))].sort((a, b) => (ranks[a] ?? 999) - (ranks[b] ?? 999) || a.localeCompare(b));
-
-  box.innerHTML = `
-    <div class="sg-panel" role="dialog" aria-label="SEC signing class">
-      <button type="button" class="sg-close" aria-label="Close">&times;</button>
-      <h2>${classYear} SEC Signing Class</h2>
-      <select class="sg-filter" aria-label="Team">
-        <option value="">All 16 teams</option>
-        ${teamsWith.map(t => `<option value="${homeEsc(t)}">${homeEsc(t)}${ranks[t] ? ` (#${ranks[t]} nationally)` : ""}</option>`).join("")}
-      </select>
-      <div class="rc-summary sg-summary"></div>
-      <div class="ro-head sg-head">
-        <button type="button" class="ro-sort sg-h-stars" data-sort="stars">Stars</button>
-        <button type="button" class="ro-sort sg-h-name" data-sort="name">Name</button>
-        <button type="button" class="ro-sort rc-pos" data-sort="pos">Pos</button>
-        <button type="button" class="ro-sort sg-h-team" data-sort="team">Team</button>
-      </div>
-      <ul class="rc-list sg-list"></ul>
-    </div>`;
-
-  const draw = () => {
-    let list = recruits.filter(r => !team || r.team === team).sort(SIGN_SORTS[sortBy]);
-    if (desc) list.reverse();
-    box.querySelector(".sg-summary").innerHTML = `${list.length} commit${list.length === 1 ? "" : "s"} ${counts(list)}`;
-    box.querySelector(".sg-list").innerHTML = list.map(row).join("") || `<li class="rc-note">No commits yet.</li>`;
-    box.querySelectorAll(".sg-head .ro-sort").forEach(b => {
-      const on = b.dataset.sort === sortBy;
-      b.classList.toggle("active", on);
-      b.innerHTML = b.textContent.replace(/ [\u25B4\u25BE]$/, "") + (on ? (desc ? " &#9662;" : " &#9652;") : "");
-    });
-  };
-  box.querySelector(".sg-head").addEventListener("click", e => {
-    const b = e.target.closest(".ro-sort");
-    if (!b) return;
-    if (b.dataset.sort === sortBy) desc = !desc;
-    else { sortBy = b.dataset.sort; desc = false; }
-    draw();
-  });
-  box.querySelector(".sg-filter").addEventListener("change", e => { team = e.target.value; draw(); });
-  draw();
-  const hit = box.querySelector(".sg-mark");
-  if (hit) hit.scrollIntoView({ block: "center" });
 }
 
 loadTicker(loadNews());
