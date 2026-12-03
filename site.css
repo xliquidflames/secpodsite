@@ -544,3 +544,18 @@ button.vid-frame:hover .vid-play { background: #ff0000; }
 .sc-sub { margin: 0.9rem 0 0.1rem; font-size: 0.95rem; }
 .sc-sub span { color: var(--text-muted); font-weight: 600; }
 .sc-main a { color: inherit; text-decoration: none; }
+
+/* ---- Signing Class list (home.js openSigning) ---- */
+.sg-modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 1rem 0.6rem; background: rgba(2, 6, 23, 0.8); overflow-y: auto; }
+.sg-modal[hidden] { display: none; }
+.sg-panel { position: relative; width: 100%; max-width: 640px; padding: 1rem 1rem 0.5rem; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-card); }
+.sg-panel h2 { margin: 0 2rem 0.6rem 0; color: var(--accent-gold); font-size: 1.2rem; font-weight: 900; }
+.sg-close { position: absolute; top: 0.5rem; right: 0.6rem; border: 0; background: none; color: var(--text-muted); font-size: 1.8rem; line-height: 1; cursor: pointer; }
+.sg-filter { width: 100%; padding: 0.45rem 0.6rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card-alt); color: var(--text-main); font: inherit; font-size: 0.9rem; }
+.sg-head { position: sticky; top: -1rem; z-index: 1; background: var(--bg-card); }
+.sg-h-stars { flex: none; width: 4.2rem; }
+.sg-h-name { flex: 1; }
+.sg-h-team { flex: none; width: 5.2rem; text-align: right !important; }
+.sg-team { flex: none; display: flex; flex-direction: column; align-items: center; width: 5.2rem; color: var(--text-muted); font-size: 0.68rem; text-decoration: none; text-align: center; line-height: 1.15; }
+.sg-team img { width: 28px; height: 28px; object-fit: contain; filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.35)); }
+.sg-mark { margin: 0 -0.5rem; padding-left: 0.5rem; padding-right: 0.5rem; border-radius: 8px; background: rgba(251, 191, 36, 0.15); box-shadow: inset 3px 0 0 var(--accent-gold); }
