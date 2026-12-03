@@ -122,6 +122,10 @@ async function loadNews() {
   }
 }
 
+// The standalone Signing Class page lives on the Pick'em, so it can be
+// shared without pointing anyone at this site.
+const SIGNING_URL = "https://xliquidflames.github.io/sec-pod-picks/recruiting.html";
+
 function tickerText(n) {
   if (n.kind === "news") return homeEsc(n.headline);
   // Commits and portal moves keep the red Breaking label.
@@ -159,7 +163,7 @@ async function loadTicker(newsLoad) {
       label.classList.toggle("ticker-label-old", old);
       // A commit opens the Signing Class page with that player marked.
       slot.href = n.kind === "news" ? `#news-${n.id}`
-        : n.kind === "commit" ? `recruiting.html?p=${encodeURIComponent(n.name)}` : page(n.team);
+        : n.kind === "commit" ? `${SIGNING_URL}?p=${encodeURIComponent(n.name)}` : page(n.team);
       slot.classList.add("in");
     }, 250);
     i++;

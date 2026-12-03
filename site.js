@@ -60,7 +60,6 @@ document.getElementById("site-header").outerHTML = `
         <li><a href="index.html">Home</a></li>
         <li><a href="podcasts.html">Podcasts</a></li>
         <li><a href="videos.html">Videos</a></li>
-        <li><a href="recruiting.html">Recruiting</a></li>
         <li class="has-sub">
           <button type="button" class="sub-toggle" aria-expanded="false" onclick="toggleSub(this)">Teams</button>
           <ul class="sub">
