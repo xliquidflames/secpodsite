@@ -559,3 +559,20 @@ button.vid-frame:hover .vid-play { background: #ff0000; }
 .sg-team img { width: 28px; height: 28px; object-fit: contain; filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.35)); }
 .sg-mark { margin: 0 -0.5rem; padding-left: 0.5rem; padding-right: 0.5rem; border-radius: 8px; background: rgba(251, 191, 36, 0.15); box-shadow: inset 3px 0 0 var(--accent-gold); }
 .sg-source { font-size: 0.75rem; }
+
+/* ---- Team page trophy case (team.js renderTrophyCase) ---- */
+.tc-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin: 0.75rem 0 0.25rem; }
+.tc-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.6rem 0.25rem; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-card-alt); text-align: center; }
+.tc-tile strong { color: var(--accent-gold); font-size: 1.9rem; font-weight: 900; line-height: 1; }
+.tc-tile span { margin-top: 0.3rem; color: var(--text-muted); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.3px; line-height: 1.2; text-transform: uppercase; }
+.tc-tile.none strong { color: var(--text-muted); opacity: 0.5; }
+.tc-sec { margin-top: 0.85rem; }
+.tc-sec h3 { margin: 0 0 0.3rem; color: var(--text-main); font-size: 0.8rem; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; }
+.tc-group { color: var(--text-muted); font-size: 0.88rem; line-height: 1.55; }
+.tc-group + .tc-group { margin-top: 0.3rem; }
+.tc-group b { color: var(--text-main); }
+.tc-heis { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; }
+.tc-heis li { padding: 0.15rem 0; }
+.tc-heis b { color: var(--accent-gold); margin-right: 0.35rem; }
+.tc-heis span { color: var(--text-muted); font-size: 0.78rem; }
+@media (max-width: 420px) { .tc-tile strong { font-size: 1.6rem; } .tc-tile span { font-size: 0.6rem; } }

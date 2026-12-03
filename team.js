@@ -86,6 +86,170 @@ async function loadTeamRecruiting(box) {
     <p class="rc-source">From <a href="https://collegefootballdata.com" target="_blank" rel="noopener">CollegeFootballData.com</a>, updated every few hours. Last checked ${teamEsc(updated)}.</p>`;
 }
 
+// ---- Trophy case: national, conference and division titles, Heismans ----
+// Through the 2025 season, from each school's Wikipedia page (claimed
+// national titles; shared titles count like outright ones, as the schools
+// count them). From 2026 on, SEC titles and national titles are added from
+// ESPN's results (see loadNewTitles), so those need no upkeep. Divisions
+// ended after 2023. Heismans are one line a year: add the winner here.
+const TITLES_THROUGH = 2025;
+const TEAM_TITLES = {
+  "Alabama": {
+    national: [1925, 1926, 1930, 1934, 1941, 1961, 1964, 1965, 1973, 1978, 1979, 1992, 2009, 2011, 2012, 2015, 2017, 2020],
+    conference: { "SEC": [1933, 1934, 1937, 1945, 1953, 1961, 1964, 1965, 1966, 1971, 1972, 1973, 1974, 1975, 1977, 1978, 1979, 1981, 1989, 1992, 1999, 2009, 2012, 2014, 2015, 2016, 2018, 2020, 2021, 2023], "Southern": [1924, 1925, 1926, 1930] },
+    division: { "SEC West": [1992, 1993, 1994, 1996, 1999, 2008, 2009, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2020, 2021, 2022, 2023] },
+    heisman: [[2009, "Mark Ingram II", "RB"], [2015, "Derrick Henry", "RB"], [2020, "DeVonta Smith", "WR"], [2021, "Bryce Young", "QB"]]
+  },
+  "Arkansas": {
+    national: [1964],
+    conference: { "Southwest": [1936, 1946, 1954, 1959, 1960, 1961, 1964, 1965, 1968, 1975, 1979, 1988, 1989] },
+    division: { "SEC West": [1995, 1998, 2002, 2006] },
+    heisman: []
+  },
+  "Auburn": {
+    national: [1910, 1913, 1914, 1957, 1958, 1983, 1993, 2004, 2010],
+    conference: { "SEC": [1957, 1983, 1987, 1988, 1989, 2004, 2010, 2013], "Southern": [1932], "SIAA": [1900, 1904, 1908, 1910, 1913, 1914, 1919] },
+    division: { "SEC West": [1993, 1997, 2000, 2001, 2002, 2004, 2005, 2010, 2013, 2017] },
+    heisman: [[1971, "Pat Sullivan", "QB"], [1985, "Bo Jackson", "RB"], [2010, "Cam Newton", "QB"]]
+  },
+  "Florida": {
+    national: [1996, 2006, 2008],
+    conference: { "SEC": [1991, 1993, 1994, 1995, 1996, 2000, 2006, 2008] },
+    division: { "SEC East": [1992, 1993, 1994, 1995, 1996, 1999, 2000, 2003, 2006, 2008, 2009, 2012, 2015, 2016, 2020] },
+    heisman: [[1966, "Steve Spurrier", "QB"], [1996, "Danny Wuerffel", "QB"], [2007, "Tim Tebow", "QB"]]
+  },
+  "Georgia": {
+    national: [1942, 1980, 2021, 2022],
+    conference: { "SEC": [1942, 1946, 1948, 1959, 1966, 1968, 1976, 1980, 1981, 1982, 2002, 2005, 2017, 2022, 2024, 2025], "SIAA": [1896, 1920] },
+    division: { "SEC East": [1992, 2002, 2003, 2005, 2007, 2011, 2012, 2017, 2018, 2019, 2021, 2022, 2023] },
+    heisman: [[1942, "Frank Sinkwich", "HB"], [1982, "Herschel Walker", "RB"]]
+  },
+  "Kentucky": {
+    national: [1950],
+    conference: { "SEC": [1950, 1976] },
+    division: {},
+    heisman: []
+  },
+  "LSU": {
+    national: [1958, 2003, 2007, 2019],
+    conference: { "SEC": [1935, 1936, 1958, 1961, 1970, 1986, 1988, 2001, 2003, 2007, 2011, 2019], "Southern": [1932], "SIAA": [1896, 1902, 1908] },
+    division: { "SEC West": [1996, 1997, 2001, 2002, 2003, 2005, 2007, 2011, 2019, 2022] },
+    heisman: [[1959, "Billy Cannon", "HB"], [2019, "Joe Burrow", "QB"], [2023, "Jayden Daniels", "QB"]]
+  },
+  "Ole Miss": {
+    national: [1959, 1960, 1962],
+    conference: { "SEC": [1947, 1954, 1955, 1960, 1962, 1963] },
+    division: { "SEC West": [2003] },
+    heisman: []
+  },
+  "Mississippi State": {
+    national: [],
+    conference: { "SEC": [1941] },
+    division: { "SEC West": [1998] },
+    heisman: []
+  },
+  "Missouri": {
+    national: [],
+    conference: { "Big Eight": [1939, 1941, 1942, 1945, 1960, 1969], "MVIAA": [1909, 1913, 1919, 1924, 1925, 1927], "WIUFA": [1893, 1894, 1895] },
+    division: { "SEC East": [2013, 2014], "Big 12 North": [2007, 2008, 2010] },
+    heisman: []
+  },
+  "Oklahoma": {
+    national: [1950, 1955, 1956, 1974, 1975, 1985, 2000],
+    conference: { "Big 12": [2000, 2002, 2004, 2006, 2007, 2008, 2010, 2012, 2015, 2016, 2017, 2018, 2019, 2020], "Big Eight": [1938, 1943, 1944, 1946, 1947, 1948, 1949, 1950, 1951, 1952, 1953, 1954, 1955, 1956, 1957, 1958, 1959, 1962, 1967, 1968, 1972, 1973, 1974, 1975, 1976, 1977, 1978, 1979, 1980, 1984, 1985, 1986, 1987], "MVIAA": [1920], "Southwest": [1915, 1918] },
+    division: { "Big 12 South": [2000, 2002, 2003, 2004, 2006, 2007, 2008, 2010] },
+    heisman: [[1952, "Billy Vessels", "HB"], [1969, "Steve Owens", "FB"], [1978, "Billy Sims", "RB"], [2003, "Jason White", "QB"], [2008, "Sam Bradford", "QB"], [2017, "Baker Mayfield", "QB"], [2018, "Kyler Murray", "QB"]]
+  },
+  "South Carolina": {
+    national: [],
+    conference: { "ACC": [1969] },
+    division: { "SEC East": [2010] },
+    heisman: [[1980, "George Rogers", "RB"]]
+  },
+  "Tennessee": {
+    national: [1938, 1940, 1950, 1951, 1967, 1998],
+    conference: { "SEC": [1938, 1939, 1940, 1946, 1951, 1956, 1967, 1969, 1985, 1989, 1990, 1997, 1998], "Southern": [1927, 1932], "SIAA": [1914] },
+    division: { "SEC East": [1997, 1998, 2001, 2003, 2004, 2007] },
+    heisman: []
+  },
+  "Texas": {
+    national: [1963, 1969, 1970, 2005],
+    conference: { "Big 12": [1996, 2005, 2009, 2023], "Southwest": [1916, 1918, 1920, 1928, 1930, 1942, 1943, 1945, 1950, 1952, 1953, 1959, 1961, 1962, 1963, 1968, 1969, 1970, 1971, 1972, 1973, 1975, 1977, 1983, 1990, 1994, 1995] },
+    division: { "Big 12 South": [1996, 1999, 2001, 2002, 2005, 2008, 2009] },
+    heisman: [[1977, "Earl Campbell", "RB"], [1998, "Ricky Williams", "RB"]]
+  },
+  "Texas A&M": {
+    national: [1919, 1927, 1939],
+    conference: { "Big 12": [1998], "Southwest": [1917, 1919, 1921, 1925, 1927, 1939, 1940, 1941, 1956, 1967, 1975, 1985, 1986, 1987, 1991, 1992, 1993] },
+    division: { "Big 12 South": [1997, 1998, 2010] },
+    heisman: [[1957, "John David Crow", "HB"], [2012, "Johnny Manziel", "QB"]]
+  },
+  "Vanderbilt": {
+    national: [],
+    conference: { "Southern": [1922, 1923], "SIAA": [1897, 1901, 1903, 1904, 1905, 1906, 1907, 1910, 1911, 1912, 1915, 1921] },
+    division: {},
+    heisman: []
+  }
+};
+
+const titleYears = list => list.slice().sort((a, b) => b - a).join(" &middot; ");
+
+function renderTrophyCase(box, t) {
+  const confCount = Object.values(t.conference).reduce((n, l) => n + l.length, 0);
+  const divCount = Object.values(t.division).reduce((n, l) => n + l.length, 0);
+  const tile = (n, label) => `<div class="tc-tile${n ? "" : " none"}"><strong>${n}</strong><span>${label}</span></div>`;
+  const groups = obj => Object.entries(obj).filter(([, l]) => l.length)
+    .map(([name, l]) => `<div class="tc-group"><b>${teamEsc(name)} (${l.length})</b> ${titleYears(l)}</div>`).join("");
+  const section = (title, body) => body ? `<div class="tc-sec"><h3>${title}</h3>${body}</div>` : "";
+  box.innerHTML = `
+    <div class="rc-head"><h2>Trophy Case</h2></div>
+    <div class="tc-tiles">
+      ${tile(t.national.length, t.national.length === 1 ? "National Title" : "National Titles")}
+      ${tile(confCount, confCount === 1 ? "Conference Title" : "Conference Titles")}
+      ${tile(divCount, divCount === 1 ? "Division Title" : "Division Titles")}
+      ${tile(t.heisman.length, t.heisman.length === 1 ? "Heisman" : "Heismans")}
+    </div>
+    ${section("National Championships", t.national.length ? `<div class="tc-group">${titleYears(t.national)}</div>` : "")}
+    ${section("Heisman Trophy Winners", t.heisman.length ? `<ul class="tc-heis">${t.heisman.slice().sort((a, b) => b[0] - a[0]).map(([y, name, pos]) => `<li><b>${y}</b> ${teamEsc(name)} <span>${teamEsc(pos)}</span></li>`).join("")}</ul>` : "")}
+    ${section("Conference Championships", groups(t.conference))}
+    ${section("Division Championships", groups(t.division))}
+    <p class="rc-source">National titles are the ones the school claims. Shared titles count.</p>`;
+}
+
+// SEC and national titles won after TITLES_THROUGH, from the team's ESPN
+// results: a win in the SEC Championship Game, or in the CFP's national
+// championship game.
+async function loadNewTitles(t) {
+  const years = [];
+  for (let y = TITLES_THROUGH + 1; y <= TEAM_SEASON; y++) years.push(y);
+  const found = await Promise.all(years.map(async y => {
+    const [reg, post] = await Promise.all([espnTeam(`/schedule?season=${y}`), espnTeam(`/schedule?season=${y}&seasontype=3`)]);
+    const won = { conf: false, natl: false };
+    [...((reg && reg.events) || []), ...((post && post.events) || [])].forEach(ev => {
+      const comp = (ev.competitions || [])[0] || {};
+      const us = (comp.competitors || []).find(c => String(c.team && c.team.id) === String(TEAM_ID));
+      if (!us || !(comp.status && comp.status.type && comp.status.type.completed) || us.winner !== true) return;
+      const note = ((comp.notes || [])[0] || {}).headline || ev.name || "";
+      if (/SEC Championship/i.test(note)) won.conf = true;
+      if (/National Championship/i.test(note) && !/Semifinal|Quarterfinal|First Round/i.test(note)) won.natl = true;
+    });
+    return [y, won];
+  }));
+  let added = false;
+  found.forEach(([y, won]) => {
+    if (won.conf && !(t.conference.SEC || []).includes(y)) { (t.conference.SEC = t.conference.SEC || []).push(y); added = true; }
+    if (won.natl && !t.national.includes(y)) { t.national.push(y); added = true; }
+  });
+  return added;
+}
+
+async function loadTrophyCase(box) {
+  const t = TEAM_TITLES[siteTeam[3]];
+  if (!t) { box.hidden = true; return; }
+  renderTrophyCase(box, t);
+  if (await loadNewTitles(t).catch(() => false)) renderTrophyCase(box, t);
+}
+
 // ---- ESPN ----
 async function espnTeam(path) {
   for (const base of ESPN_TEAM) {
@@ -313,13 +477,13 @@ async function loadTeamNews(box) {
   } catch (e) {}
 }
 
-// ---- The page: news, schedule, roster, then recruiting and the portal ----
+// ---- The page: trophy case, news, schedule, roster, then recruiting and the portal ----
 (function buildTeamPage() {
   const head = document.querySelector(".page-head");
   if (!head) return;
   const wrap = document.createElement("div");
   wrap.className = "rc";
-  wrap.innerHTML = `<section class="rc-card" id="teamNews" hidden></section><section class="rc-card" id="teamSchedule"></section><section class="rc-card" id="teamNext" hidden></section><section class="rc-card" id="teamRoster"></section><div class="rc" id="teamRecruiting"></div>`;
+  wrap.innerHTML = `<section class="rc-card tc" id="teamTrophies"></section><section class="rc-card" id="teamNews" hidden></section><section class="rc-card" id="teamSchedule"></section><section class="rc-card" id="teamNext" hidden></section><section class="rc-card" id="teamRoster"></section><div class="rc" id="teamRecruiting"></div>`;
   head.after(wrap);
   // The graphic's fonts (Anton, Archivo Black), as on the graphics page.
   const fonts = document.createElement("link");
@@ -330,6 +494,7 @@ async function loadTeamNews(box) {
   graphic.src = "schedule-graphic.js";
   graphic.onload = graphic.onerror = () => loadTeamSchedule(document.getElementById("teamSchedule"));
   document.body.appendChild(graphic);
+  loadTrophyCase(document.getElementById("teamTrophies"));
   loadTeamNews(document.getElementById("teamNews"));
   loadNextSeason(document.getElementById("teamNext"));
   loadTeamRoster(document.getElementById("teamRoster"));
