@@ -478,7 +478,6 @@ html:has(.page-head .team-logo) .tc-tile.none { opacity: 0.45; }
 .pod-hero { padding: 1.5rem 0 0.5rem; text-align: center; }
 .pod-logo { width: min(42vw, 170px); height: auto; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5)); }
 .pod-kicker { margin-top: 0.75rem; color: var(--accent-gold); font-size: 0.8rem; font-weight: 900; letter-spacing: 4px; text-transform: uppercase; }
-.pod-title { margin: 0.2rem 0 0; color: var(--text-main); font-size: clamp(2.3rem, 11vw, 4rem); font-weight: 900; line-height: 0.95; letter-spacing: -0.5px; text-transform: uppercase; }
 .pod-with { margin: 0.6rem 0 0; color: var(--accent-gold); font-size: 1.1rem; font-style: italic; font-weight: 700; }
 .pod-about { max-width: 34rem; margin: 0.6rem auto 0; color: var(--text-muted); font-size: 1rem; }
 .pod-links { display: grid; gap: 0.7rem; max-width: 34rem; margin: 1.4rem auto 0; }
@@ -500,3 +499,4 @@ html:has(.page-head .team-logo) .tc-tile.none { opacity: 0.45; }
 .pod-cols h3 { margin: 0 0 0.6rem; color: var(--accent-gold); font-size: 0.85rem; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; }
 .pod-cols a, .pod-cols button { display: block; padding: 0.3rem 0; border: 0; background: none; color: var(--text-main); font: inherit; font-size: 1.05rem; text-align: left; text-decoration: none; cursor: pointer; }
 .pod-cols a:hover, .pod-cols button:hover { color: var(--accent-gold); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
