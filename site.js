@@ -103,8 +103,10 @@ async function showAccount() {
   const signIn = `<a class="account-link" href="${PICKEM_URL}signin.html?next=${encodeURIComponent(sitePage())}">Sign in</a>`;
   let user = null;
   try { user = (await supabaseClient.auth.getSession()).data.session?.user || null; } catch (_) {}
-  if (!user) { bar.innerHTML = signIn; return; }
-  const { data: profile } = await supabaseClient.from("profiles").select("display_name, favorites").eq("user_id", user.id).maybeSingle();
+  if (!user) { bar.innerHTML = signIn; siteTheme.sync(null); return; }
+  const { data: profile, error: profileError } = await supabaseClient.from("profiles").select("display_name, favorites, theme").eq("user_id", user.id).maybeSingle();
+  // The account's site colors (theme.js), kept on this device for next time.
+  if (!profileError) siteTheme.sync(profile && profile.theme, profile && profile.favorites);
   if (!profile || !profile.display_name) {
     bar.innerHTML = `<a class="account-link" href="${PICKEM_URL}signin.html?next=${encodeURIComponent(sitePage())}">Choose your name</a>`;
   } else {
@@ -122,6 +124,7 @@ async function showAccount() {
 
 async function signOut() {
   try { await supabaseClient.auth.signOut(); } catch (_) {}
+  await siteTheme.sync(null);
   location.reload();
 }
 
