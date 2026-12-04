@@ -19,7 +19,7 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   line-height: 1.5;
 }
-a { color: var(--accent-gold); }
+a { color: var(--link, var(--accent-gold)); }
 
 /* ---- Top bar ---- */
 .topbar {
@@ -33,7 +33,7 @@ a { color: var(--accent-gold); }
   justify-content: space-between;
   gap: 1rem;
   padding: 0.6rem 1rem;
-  background: rgba(15, 23, 42, 0.96);
+  background: var(--bar-bg, rgba(15, 23, 42, 0.96));
   border-bottom: 1px solid var(--border-color);
 }
 .brand {
@@ -80,8 +80,8 @@ a { color: var(--accent-gold); }
 }
 .nav a:hover, .sub-toggle:hover { background: var(--bg-card); }
 .nav a.picks-link {
-  background: var(--accent-gold);
-  color: #111;
+  background: var(--accent-fill, var(--accent-gold));
+  color: var(--on-accent, #111);
 }
 .nav a.picks-link:hover { background: var(--accent-gold-hover); }
 .sub-toggle::after { content: "\25BE"; font-size: 0.75em; margin-left: auto; }
@@ -280,7 +280,7 @@ footer {
 }
 .pill:hover { filter: brightness(1.12); }
 .pill img { width: 1.15rem; height: 1.15rem; filter: invert(1); }
-.pill-gold { background: var(--accent-gold); border-color: var(--accent-gold); color: #111; }
+.pill-gold { background: var(--accent-fill, var(--accent-gold)); border-color: var(--accent-fill, var(--accent-gold)); color: var(--on-accent, #111); }
 .pill-youtube { background: #ff0000; border-color: #ff0000; }
 .pill-facebook { background: #0866ff; border-color: #0866ff; }
 .pill-x { background: #000; border-color: #555; }
@@ -428,7 +428,7 @@ button.vid-frame:hover .vid-play { background: #ff0000; }
 .rc-card { padding: 1rem 1.1rem; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-card); }
 .rc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .rc-head h2 { margin: 0; color: var(--accent-gold); font-size: 1.2rem; font-weight: 900; }
-.rc-badge { padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--accent-gold); color: #111; font-size: 0.8rem; font-weight: 900; }
+.rc-badge { padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--accent-fill, var(--accent-gold)); color: var(--on-accent, #111); font-size: 0.8rem; font-weight: 900; }
 .rc-summary { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.5rem 0 0.75rem; color: var(--text-muted); font-size: 0.85rem; }
 .rc-count { color: var(--text-main); font-weight: 700; }
 .rc-list { list-style: none; margin: 0; padding: 0; }
@@ -478,8 +478,8 @@ button.vid-frame:hover .vid-play { background: #ff0000; }
   cursor: pointer;
 }
 .ro-tab span { color: var(--text-muted); font-weight: 600; }
-.ro-tab.active { background: var(--accent-gold); border-color: var(--accent-gold); color: #111; }
-.ro-tab.active span { color: #333; }
+.ro-tab.active { background: var(--accent-fill, var(--accent-gold)); border-color: var(--accent-fill, var(--accent-gold)); color: var(--on-accent, #111); }
+.ro-tab.active span { color: var(--on-accent, #333); opacity: 0.8; }
 .ro-list[hidden] { display: none; }
 .ro-num { flex: none; width: 2.2rem; color: var(--accent-gold); font-weight: 900; font-size: 0.85rem; }
 .ro-shot { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--bg-card-alt); }
@@ -576,3 +576,49 @@ button.vid-frame:hover .vid-play { background: #ff0000; }
 .tc-heis b { color: var(--accent-gold); margin-right: 0.35rem; }
 .tc-heis span { color: var(--text-muted); font-size: 0.78rem; }
 @media (max-width: 420px) { .tc-tile strong { font-size: 1.6rem; } .tc-tile span { font-size: 0.6rem; } }
+
+/* ---- Team page colors ----
+   Each team page takes its school's colors. The page is picked by its big
+   logo (no edits to the team pages): page background and cards tinted
+   with the team's color, its accent for headings and numbers, its fill
+   for buttons and badges, and a stripe along the top of each card.
+   Browsers without :has() keep the standard navy and gold. */
+/* Alabama: crimson, white, gray */
+html:has(.page-head .team-logo[src$="/333.png"]) { --bg-main: #220d10; --bg-card: #37171d; --bg-card-alt: #2c1217; --border-color: #593038; --text-muted: #cebec1; --accent-gold: #FFFFFF; --accent-gold-hover: #ad3d51; --accent-fill: #9E1B32; --on-accent: #FFFFFF; --team-stripe: #9E1B32; --link: #D8DCDE; --bar-bg: #220d10f5; }
+/* Arkansas: cardinal, white */
+html:has(.page-head .team-logo[src$="/8.png"]) { --bg-main: #220e11; --bg-card: #36191d; --bg-card-alt: #2c1417; --border-color: #593338; --text-muted: #cdbfc1; --accent-gold: #FFFFFF; --accent-gold-hover: #ac4353; --accent-fill: #9D2235; --on-accent: #FFFFFF; --team-stripe: #9D2235; --link: #FFFFFF; --bar-bg: #220e11f5; }
+/* Auburn: navy, orange */
+html:has(.page-head .team-logo[src$="/2.png"]) { --bg-main: #0b1828; --bg-card: #101e30; --bg-card-alt: #0e1b2c; --border-color: #1a2a3e; --text-muted: #bcbfc2; --accent-gold: #E87722; --accent-gold-hover: #eb8b43; --accent-fill: #E87722; --on-accent: #0C2340; --team-stripe: #FFFFFF; --link: #E87722; --bar-bg: #0b1828f5; }
+/* Florida: blue, orange, gator green */
+html:has(.page-head .team-logo[src$="/57.png"]) { --bg-main: #071138; --bg-card: #0e1a4c; --bg-card-alt: #0b1643; --border-color: #202f6a; --text-muted: #bbbfce; --accent-gold: #FA4616; --accent-gold-hover: #fb6239; --accent-fill: #FA4616; --on-accent: #FFFFFF; --team-stripe: #0B5A2E; --link: #FA4616; --bar-bg: #071138f5; }
+/* Georgia: red, black */
+html:has(.page-head .team-logo[src$="/61.png"]) { --bg-main: #130a0c; --bg-card: #2b1519; --bg-card-alt: #1f1013; --border-color: #543138; --text-muted: #d1bcc0; --accent-gold: #BA0C2F; --accent-gold-hover: #c4304e; --accent-fill: #BA0C2F; --on-accent: #FFFFFF; --team-stripe: #BA0C2F; --link: #FFFFFF; --bar-bg: #130a0cf5; }
+/* Kentucky: blue, white */
+html:has(.page-head .team-logo[src$="/96.png"]) { --bg-main: #071637; --bg-card: #0e214a; --bg-card-alt: #0b1c41; --border-color: #203768; --text-muted: #bbc1ce; --accent-gold: #FFFFFF; --accent-gold-hover: #2652ae; --accent-fill: #0033A0; --on-accent: #FFFFFF; --team-stripe: #0033A0; --link: #FFFFFF; --bar-bg: #071637f5; }
+/* LSU: purple, gold */
+html:has(.page-head .team-logo[src$="/99.png"]) { --bg-main: #1f1132; --bg-card: #2b1942; --bg-card-alt: #25153a; --border-color: #402c5b; --text-muted: #c3bec9; --accent-gold: #FDD023; --accent-gold-hover: #fdd744; --accent-fill: #FDD023; --on-accent: #461D7C; --team-stripe: #FDD023; --link: #FDD023; --bar-bg: #1f1132f5; }
+/* Ole Miss: red, navy, powder blue */
+html:has(.page-head .team-logo[src$="/145.png"]) { --bg-main: #111a2e; --bg-card: #141f34; --bg-card-alt: #131d31; --border-color: #1a253d; --text-muted: #bdbfc2; --accent-gold: #CE1126; --accent-gold-hover: #d53547; --accent-fill: #CE1126; --on-accent: #FFFFFF; --team-stripe: #6CACE4; --link: #6CACE4; --bar-bg: #111a2ef5; }
+/* Mississippi State: maroon, white */
+html:has(.page-head .team-logo[src$="/344.png"]) { --bg-main: #1c0d10; --bg-card: #2b161a; --bg-card-alt: #241215; --border-color: #472d32; --text-muted: #c6bdbf; --accent-gold: #FFFFFF; --accent-gold-hover: #753a46; --accent-fill: #5D1725; --on-accent: #FFFFFF; --team-stripe: #FFFFFF; --link: #FFFFFF; --bar-bg: #1c0d10f5; }
+/* Missouri: black, gold */
+html:has(.page-head .team-logo[src$="/142.png"]) { --bg-main: #110f0b; --bg-card: #2e2819; --bg-card-alt: #201c12; --border-color: #5b5138; --text-muted: #d7d1c0; --accent-gold: #F1B82D; --accent-gold-hover: #f3c34c; --accent-fill: #F1B82D; --on-accent: #000000; --team-stripe: #F1B82D; --link: #F1B82D; --bar-bg: #110f0bf5; }
+/* Oklahoma: crimson, cream */
+html:has(.page-head .team-logo[src$="/201.png"]) { --bg-main: #220c0d; --bg-card: #351616; --bg-card-alt: #2c1112; --border-color: #542d2e; --text-muted: #cabdbd; --accent-gold: #FDF9D8; --accent-gold-hover: #96393a; --accent-fill: #841617; --on-accent: #FDF9D8; --team-stripe: #FDF9D8; --link: #FDF9D8; --bar-bg: #220c0df5; }
+/* South Carolina: garnet, black */
+html:has(.page-head .team-logo[src$="/2579.png"]) { --bg-main: #14090a; --bg-card: #271214; --bg-card-alt: #1e0e0f; --border-color: #482c2e; --text-muted: #c8bbbc; --accent-gold: #FFFFFF; --accent-gold-hover: #88262f; --accent-fill: #73000A; --on-accent: #FFFFFF; --team-stripe: #73000A; --link: #FFFFFF; --bar-bg: #14090af5; }
+/* Tennessee: orange, white, smokey gray */
+html:has(.page-head .team-logo[src$="/2633.png"]) { --bg-main: #292a2a; --bg-card: #363637; --bg-card-alt: #303031; --border-color: #4a4b4c; --text-muted: #c5c5c5; --accent-gold: #FF8200; --accent-gold-hover: #ff9526; --accent-fill: #FF8200; --on-accent: #1A1A1A; --team-stripe: #FFFFFF; --link: #FF8200; --bar-bg: #292a2af5; }
+/* Texas: burnt orange, white */
+html:has(.page-head .team-logo[src$="/251.png"]) { --bg-main: #150f09; --bg-card: #2e1f13; --bg-card-alt: #22170e; --border-color: #56402e; --text-muted: #d1c5bb; --accent-gold: #BF5700; --accent-gold-hover: #c97026; --accent-fill: #BF5700; --on-accent: #FFFFFF; --team-stripe: #BF5700; --link: #FFFFFF; --bar-bg: #150f09f5; }
+/* Texas A&M: maroon, white */
+html:has(.page-head .team-logo[src$="/245.png"]) { --bg-main: #1e0707; --bg-card: #2b0e0e; --bg-card-alt: #240b0b; --border-color: #432121; --text-muted: #c4bbbb; --accent-gold: #FFFFFF; --accent-gold-hover: #6a2626; --accent-fill: #500000; --on-accent: #FFFFFF; --team-stripe: #FFFFFF; --link: #FFFFFF; --bar-bg: #1e0707f5; }
+/* Vanderbilt: black, gold */
+html:has(.page-head .team-logo[src$="/238.png"]) { --bg-main: #100f0d; --bg-card: #2a2720; --bg-card-alt: #1d1b17; --border-color: #554f44; --text-muted: #d3cfc8; --accent-gold: #CFAE70; --accent-gold-hover: #d6ba85; --accent-fill: #CFAE70; --on-accent: #000000; --team-stripe: #CFAE70; --link: #CFAE70; --bar-bg: #100f0df5; }
+/* On a team page: a stripe of the team's color atop each card, and the
+   Trophy Case numbers on tiles of the team's fill color. */
+html:has(.page-head .team-logo) .rc-card { border-top: 3px solid var(--team-stripe, var(--border-color)); }
+html:has(.page-head .team-logo) .tc-tile { border-color: transparent; background: var(--accent-fill, var(--bg-card-alt)); }
+html:has(.page-head .team-logo) .tc-tile strong,
+html:has(.page-head .team-logo) .tc-tile span { color: var(--on-accent, var(--accent-gold)); opacity: 1; }
+html:has(.page-head .team-logo) .tc-tile.none { opacity: 0.45; }
