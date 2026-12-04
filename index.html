@@ -50,16 +50,18 @@
     </section>
 
     <section class="home-section" id="watch">
-      <h2 class="section-head">Latest Episodes</h2>
-      <div class="videos" id="latestVideos">
-        <div class="vid vid-featured"><div class="vid-frame vid-loading"></div></div>
-        <div class="vid"><div class="vid-frame vid-loading"></div></div>
-        <div class="vid"><div class="vid-frame vid-loading"></div></div>
-      </div>
+      <h2 class="section-head">All Episodes</h2>
       <div class="link-row">
         <a class="pill pill-youtube" href="https://www.youtube.com/channel/UC8aQL-yFS2ZoSkUBeMfYesA?sub_confirmation=1" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/npm/simple-icons@11/icons/youtube.svg" alt="">Subscribe on YouTube</a>
-        <a class="pill" href="https://www.youtube.com/channel/UC8aQL-yFS2ZoSkUBeMfYesA/videos" target="_blank" rel="noopener">Every episode &rarr;</a>
       </div>
+      <!-- Filled by home.js: every episode, newest first. -->
+      <div class="ep-grid" id="episodeGrid">
+        <div class="ep-card ep-loading"><div class="ep-thumb"></div></div>
+        <div class="ep-card ep-loading"><div class="ep-thumb"></div></div>
+        <div class="ep-card ep-loading"><div class="ep-thumb"></div></div>
+        <div class="ep-card ep-loading"><div class="ep-thumb"></div></div>
+      </div>
+      <button type="button" class="pill ep-more" id="moreEpisodes" hidden>Show more episodes</button>
     </section>
 
     <section class="home-section">
