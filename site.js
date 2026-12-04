@@ -152,6 +152,19 @@ document.addEventListener("click", e => {
   if (!e.target.closest(".has-sub")) document.querySelectorAll(".has-sub.open").forEach(el => el.classList.remove("open"));
 });
 
+// The browser tab and bookmark icon, and the icon a phone uses when the
+// site is added to its home screen: square versions of logo.png.
+(function siteIcons() {
+  let icon = document.querySelector('link[rel="icon"]');
+  if (!icon) { icon = document.createElement("link"); icon.rel = "icon"; document.head.appendChild(icon); }
+  icon.type = "image/png";
+  icon.href = "icon.png";
+  const touch = document.createElement("link");
+  touch.rel = "apple-touch-icon";
+  touch.href = "apple-touch-icon.png";
+  document.head.appendChild(touch);
+})();
+
 // Team pages: recruiting and the transfer portal (team.js).
 const siteTeam = SITE_TEAMS.find(([page]) => location.pathname.endsWith(`/${page}`));
 if (siteTeam) {
