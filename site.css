@@ -33,7 +33,7 @@ a { color: var(--link, var(--accent-gold)); }
   justify-content: space-between;
   gap: 1rem;
   padding: 0.6rem 1rem;
-  background: var(--bar-bg, rgba(15, 23, 42, 0.96)); background: var(--bar-bg, color-mix(in srgb, var(--bg-main) 96%, transparent));
+  background: var(--bar-bg, rgba(15, 23, 42, 0.96));
   border-bottom: 1px solid var(--border-color);
 }
 .brand {
@@ -526,7 +526,7 @@ button.vid-frame:hover .vid-play { background: #ff0000; }
 }
 .power-bar a { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; border-radius: 5px; }
 .power-bar img { width: 100%; max-width: 38px; aspect-ratio: 1; object-fit: contain; }
-.power-bar a:hover, .power-bar a.here { background: rgba(251, 191, 36, 0.25); background: color-mix(in srgb, var(--accent-gold) 25%, transparent); }
+.power-bar a:hover, .power-bar a.here { background: rgba(251, 191, 36, 0.25); }
 .news-tag-old { background: var(--bg-card-alt); color: var(--text-muted); border: 1px solid var(--border-color); }
 .ticker-label-old { background: var(--bg-card-alt); color: var(--text-muted); border: 1px solid var(--border-color); }
 .news-archive { margin-top: 0.75rem; }
