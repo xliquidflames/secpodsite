@@ -500,3 +500,19 @@ html:has(.page-head .team-logo) .tc-tile.none { opacity: 0.45; }
 .pod-cols a, .pod-cols button { display: block; padding: 0.3rem 0; border: 0; background: none; color: var(--text-main); font: inherit; font-size: 1.05rem; text-align: left; text-decoration: none; cursor: pointer; }
 .pod-cols a:hover, .pod-cols button:hover { color: var(--accent-gold); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Phones: a tighter top, so the episode list starts on the first screen. */
+@media (max-width: 600px) {
+  .pod-hero { padding-top: 0.75rem; }
+  .pod-logo { width: 108px; }
+  .pod-kicker { margin-top: 0.35rem; font-size: 0.72rem; }
+  .pod-with { margin-top: 0.25rem; font-size: 1rem; }
+  .pod-about { margin-top: 0.35rem; font-size: 0.85rem; line-height: 1.4; }
+  .pod-links { grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.8rem; }
+  .pod-link { gap: 0.4rem; padding: 0.55rem 0.3rem; font-size: 0.75rem; letter-spacing: 1px; }
+  .pod-link img { width: 1rem; height: 1rem; }
+  .pod-emoji { font-size: 0.95rem; }
+  .pod-feed { margin-top: 0.4rem; font-size: 0.78rem; }
+  .ep-section { margin-top: 0.75rem; }
+  .ep-head { margin-bottom: 0.8rem; padding-bottom: 0.5rem; }
+}
