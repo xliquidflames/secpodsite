@@ -59,6 +59,7 @@ a { color: var(--link, var(--accent-gold)); }
 }
 
 /* ---- Menu: a row on wide screens, a slide-in panel on phones ---- */
+.nav { position: relative; z-index: 22; }  /* dropdowns open over the rows below */
 .nav ul { list-style: none; margin: 0; padding: 0; }
 .nav > ul { display: flex; align-items: center; gap: 0.25rem; }
 .nav a, .sub-toggle {
@@ -206,7 +207,28 @@ footer {
   text-decoration: underline;
 }
 .nav-discord-icon { width: 1.15rem; height: 1.15rem; flex: none; }
-.nav-admin-links { display: inline-flex; gap: 1rem; }
+.nav li[hidden] { display: none; }
+.admin-menu > .sub-toggle { color: var(--accent-gold); }
+.menu-signout { display: none; }
+
+/* Phones and tablets: Discord and the account move up beside the logo,
+   so the bar is one line shorter. Sign out moves into the menu. */
+@media (max-width: 900px) {
+  .brand { order: 0; flex: none; }
+  .nav-sub { order: 1; flex: 1 1 0; min-width: 0; font-size: 0.85rem; line-height: 1.2rem; }
+  .menu-btn { order: 2; flex: none; }
+  .power-bar { order: 3; }
+  .account-signout { display: none; }
+  .menu-signout:not([hidden]) { display: block; }
+  .menu-signout .sub-toggle::after { content: none; }
+  .account-bar { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nav-discord-icon { width: 1.6rem; height: 1.6rem; }
+}
+@media (max-width: 600px) {
+  .topbar { gap: 0.6rem; }
+  .brand-name { display: none; }
+  .nav-discord span { display: none; }
+}
 .account-bar {
   flex: 1 1 auto;
   min-width: 0;

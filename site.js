@@ -53,7 +53,7 @@ const siteEsc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").repl
 
 document.getElementById("site-header").outerHTML = `
   <header class="topbar">
-    <a class="brand" href="index.html"><img src="logo.png" alt="">That SEC Podcast</a>
+    <a class="brand" href="index.html" aria-label="That SEC Podcast home"><img src="logo.png" alt=""><span class="brand-name">That SEC Podcast</span></a>
     <button type="button" class="menu-btn" aria-label="Menu" aria-expanded="false" onclick="toggleMenu()">&#9776;</button>
     <nav class="nav" aria-label="Main">
       <ul>
@@ -72,11 +72,20 @@ document.getElementById("site-header").outerHTML = `
             ${SITE_CONTACT.map(([page, name]) => `<li><a href="${page}">${siteEsc(name)}</a></li>`).join("")}
           </ul>
         </li>
+        <li class="has-sub admin-menu" hidden>
+          <button type="button" class="sub-toggle" aria-expanded="false" onclick="toggleSub(this)">Admin</button>
+          <ul class="sub">
+            <li><a href="${PICKEM_URL}hostpicks.html">Host Picks</a></li>
+            <li><a href="${PICKEM_URL}admin.html">Admin Panel</a></li>
+            <li><a href="graphics.html">Graphics</a></li>
+          </ul>
+        </li>
         <li><a class="picks-link" href="${PICKEM_URL}">Pick'em Headquarters</a></li>
+        <li class="menu-signout" hidden><button type="button" class="sub-toggle" onclick="signOut()">Sign out</button></li>
       </ul>
     </nav>
     <div class="nav-sub">
-      <span id="navLinks"><a href="${DISCORD_URL}" class="nav-link" target="_blank" rel="noopener noreferrer"><img src="discord.png" alt="" class="nav-discord-icon">Join Our Discord</a></span>
+      <a href="${DISCORD_URL}" class="nav-link nav-discord" target="_blank" rel="noopener noreferrer" aria-label="Join Our Discord"><img src="discord.png" alt="" class="nav-discord-icon"><span>Join Our Discord</span></a>
       <span class="account-bar" id="accountBar"></span>
     </div>
     <nav class="power-bar" aria-label="Mike's SEC Power Rankings">
@@ -89,9 +98,11 @@ document.getElementById("site-header").outerHTML = `
 const footer = document.getElementById("site-footer");
 if (footer) footer.outerHTML = `<footer>&copy; ${new Date().getFullYear()} That SEC Podcast</footer>`;
 
-// ---- The account row, under the menu, as on the Pick'em ----
-// Left: the Discord link, or for site admins Host Picks, Admin and Graphics.
-// Right: who's signed in (with their SEC team's logo) and Sign out, or Sign in.
+// ---- Discord and the account, beside the logo on phones ----
+// Discord on the left; on the right, who's signed in (with their SEC team's
+// logo) or Sign in. On phones, Sign out and the admin links (Host Picks,
+// Admin Panel, Graphics) are in the menu; on wide screens the admin links
+// are a menu item and Sign out stays beside the name.
 const sitePage = () => {
   const path = location.pathname.endsWith("/") ? `${location.pathname}index.html` : location.pathname;
   return path + location.search;
@@ -110,11 +121,12 @@ async function showAccount() {
   } else {
     const fav = profile.favorites && profile.favorites.cfb;
     const logo = fav && fav.logo ? `<img src="${siteEsc(fav.logo)}" alt="" class="fav-logo">` : "";
-    bar.innerHTML = `<a href="${PICKEM_URL}account.html" class="account-name" title="Your account">${logo}<strong>${siteEsc(profile.display_name)}</strong></a> · <button type="button" class="account-link" onclick="signOut()">Sign out</button>`;
+    bar.innerHTML = `<a href="${PICKEM_URL}account.html" class="account-name" title="Your account">${logo}<strong>${siteEsc(profile.display_name)}</strong></a><span class="account-signout"> · <button type="button" class="account-link" onclick="signOut()">Sign out</button></span>`;
   }
+  document.querySelector(".menu-signout").hidden = false;
   const { data: admin } = await supabaseClient.rpc("is_site_admin");
   if (admin === true) {
-    document.getElementById("navLinks").innerHTML = `<span class="nav-admin-links"><a href="${PICKEM_URL}hostpicks.html" class="nav-link">Host Picks</a><a href="${PICKEM_URL}admin.html" class="nav-link">Admin</a><a href="graphics.html" class="nav-link">Graphics</a></span>`;
+    document.querySelector(".admin-menu").hidden = false;
     siteIsAdmin = true;
     addNewsEditLinks(document);
   }
