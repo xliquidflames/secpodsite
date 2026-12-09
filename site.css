@@ -523,8 +523,10 @@ html:has(.page-head .team-logo) .tc-tile.none { opacity: 0.45; }
 .pod-cols a:hover, .pod-cols button:hover { color: var(--accent-gold); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Phones: a tighter top, so the episode list starts on the first screen. */
-@media (max-width: 600px) {
+/* Phones, and any screen that isn't tall (a Fold's inner screen, tablets
+   sideways, laptops): a tighter top, so the episode list starts on the
+   first screen. */
+@media (max-width: 600px), (max-height: 1000px) {
   .pod-hero { padding-top: 0.75rem; }
   .pod-logo { width: 108px; }
   .pod-kicker { margin-top: 0.35rem; font-size: 0.72rem; }
@@ -537,4 +539,14 @@ html:has(.page-head .team-logo) .tc-tile.none { opacity: 0.45; }
   .pod-feed { margin-top: 0.4rem; font-size: 0.78rem; }
   .ep-section { margin-top: 0.75rem; }
   .ep-head { margin-bottom: 0.8rem; padding-bottom: 0.5rem; }
+}
+/* Wider short screens: the same layout, a touch roomier. */
+@media (min-width: 601px) and (max-height: 1000px) {
+  .pod-logo { width: 120px; }
+  .pod-about { font-size: 0.95rem; }
+  .pod-link { padding: 0.65rem 0.5rem; font-size: 0.85rem; letter-spacing: 1.5px; }
+}
+@media (min-width: 760px) and (max-height: 1000px) {
+  .pod-links { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 50rem; }
+  .pod-link { font-size: 0.8rem; letter-spacing: 1px; }
 }
