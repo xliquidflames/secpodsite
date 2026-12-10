@@ -550,3 +550,24 @@ html:has(.page-head .team-logo) .tc-tile.none { opacity: 0.45; }
   .pod-links { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 50rem; }
   .pod-link { font-size: 0.8rem; letter-spacing: 1px; }
 }
+
+/* ---- Sign-in pop-up (site.js askToSignIn), styled like the Pick'em's ---- */
+.sp-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(2, 6, 23, 0.8); overflow-y: auto; }
+.sp-modal { width: 100%; max-width: 440px; max-height: calc(100vh - 2rem); display: flex; flex-direction: column; background: var(--bg-card); border: 2px solid var(--accent-gold); border-radius: 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); overflow: hidden; }
+.sp-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.9rem 1rem; border-bottom: 1px solid var(--border-color); }
+.sp-title { color: var(--accent-gold); font-size: 1.25rem; font-weight: 800; }
+.sp-close { width: 2.2rem; height: 2.2rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-card-alt); color: #fff; font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.sp-body { padding: 1rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.55rem; }
+.sp-text { margin: 0 0 0.3rem; color: var(--text-muted); font-size: 0.92rem; line-height: 1.45; }
+.sp-provider, .sp-submit { width: 100%; padding: 0.75rem 1rem; border-radius: 10px; font: inherit; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
+.sp-provider { border: 1px solid var(--border-color); background: var(--bg-card-alt); color: #fff; }
+.sp-submit { border: 0; background: var(--accent-gold); color: #111; }
+.sp-divider { display: flex; align-items: center; gap: 0.6rem; margin: 0.4rem 0; color: var(--text-muted); font-size: 0.8rem; }
+.sp-divider::before, .sp-divider::after { content: ""; flex: 1; height: 1px; background: var(--border-color); }
+.sp-field { width: 100%; box-sizing: border-box; padding: 0.7rem 0.8rem; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-main, #0f172a); color: #fff; font: inherit; font-size: 1rem; }
+.sp-field:focus { outline: 2px solid var(--accent-gold); outline-offset: 0; }
+.sp-buttons { display: flex; gap: 0.5rem; }
+.sp-link { align-self: center; background: none; border: 0; color: var(--accent-gold); font: inherit; font-size: 0.85rem; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.sp-status { font-size: 0.88rem; text-align: center; }
+.sp-status:empty { display: none; }
+.sp-later { align-self: center; margin-top: 0.4rem; padding: 0.45rem 1rem; border-radius: 8px; border: 1px solid var(--accent-gold); background: transparent; color: var(--accent-gold); font: inherit; font-weight: 700; cursor: pointer; }

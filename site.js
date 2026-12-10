@@ -114,7 +114,7 @@ async function showAccount() {
   const signIn = `<a class="account-link" href="${PICKEM_URL}signin.html?next=${encodeURIComponent(sitePage())}">Sign in</a>`;
   let user = null;
   try { user = (await supabaseClient.auth.getSession()).data.session?.user || null; } catch (_) {}
-  if (!user) { bar.innerHTML = signIn; return; }
+  if (!user) { bar.innerHTML = signIn; askToSignIn(); return; }
   const { data: profile } = await supabaseClient.from("profiles").select("display_name, favorites").eq("user_id", user.id).maybeSingle();
   if (!profile || !profile.display_name) {
     bar.innerHTML = `<a class="account-link" href="${PICKEM_URL}signin.html?next=${encodeURIComponent(sitePage())}">Choose your name</a>`;
@@ -130,6 +130,105 @@ async function showAccount() {
     siteIsAdmin = true;
     addNewsEditLinks(document);
   }
+}
+
+// ---- Sign-in pop-up, as on the Pick'em ----
+// Signed-out visitors get a sign-in window on the first page they open.
+// "Just looking for now" keeps it closed until the browser is closed (on
+// the Pick'em too: same site, same setting). One account for both sites;
+// Google, Discord and GitHub sign-ins and picking a name finish on the
+// Pick'em's sign-in page, which sends them back here.
+const SIGNIN_PROMPT_KEY = "signinPromptClosed";
+const signInReturn = () => `${PICKEM_URL}signin.html?next=${encodeURIComponent(sitePage())}`;
+
+function askToSignIn() {
+  if (document.getElementById("signinPromptOverlay")) return;
+  try { if (sessionStorage.getItem(SIGNIN_PROMPT_KEY)) return; } catch (_) {}
+  const overlay = document.createElement("div");
+  overlay.id = "signinPromptOverlay";
+  overlay.className = "sp-overlay";
+  overlay.innerHTML = `
+    <div class="sp-modal" role="dialog" aria-modal="true" aria-labelledby="spTitle">
+      <div class="sp-head">
+        <div class="sp-title" id="spTitle">Sign in</div>
+        <button type="button" class="sp-close" onclick="closeSignInPrompt()" aria-label="Close">&times;</button>
+      </div>
+      <div class="sp-body">
+        <p class="sp-text">Play the Pick'em, keep your season record, and show up on the leaderboard. One account for both sites. Sign in once and this device remembers you.</p>
+        <button type="button" class="sp-provider" onclick="promptProvider('google')">Continue with Google</button>
+        <button type="button" class="sp-provider" onclick="promptProvider('discord')">Continue with Discord</button>
+        <button type="button" class="sp-provider" onclick="promptProvider('github')">Continue with GitHub</button>
+        <div class="sp-divider"><span>or use email</span></div>
+        <input type="email" class="sp-field" id="spEmail" placeholder="Email" autocomplete="email" />
+        <input type="password" class="sp-field" id="spPassword" placeholder="Password" autocomplete="current-password" />
+        <div class="sp-buttons">
+          <button type="button" class="sp-submit" onclick="promptEmailSignIn()">Sign In</button>
+          <button type="button" class="sp-provider" onclick="promptCreateAccount()">Create Account</button>
+        </div>
+        <button type="button" class="sp-link" onclick="promptForgot()">Forgot password?</button>
+        <div id="spStatus" class="sp-status"></div>
+        <button type="button" class="sp-later" onclick="closeSignInPrompt()">Just looking for now</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+}
+
+function closeSignInPrompt() {
+  try { sessionStorage.setItem(SIGNIN_PROMPT_KEY, "1"); } catch (_) {}
+  const overlay = document.getElementById("signinPromptOverlay");
+  if (overlay) overlay.remove();
+}
+
+function promptStatus(color, text) {
+  const el = document.getElementById("spStatus");
+  if (el) { el.style.color = color; el.textContent = text; }
+}
+
+function promptCreds() {
+  const email = document.getElementById("spEmail").value.trim();
+  const password = document.getElementById("spPassword").value;
+  if (!email || !password) { promptStatus("#f87171", "Enter your email and a password."); return null; }
+  return { email, password };
+}
+
+async function promptProvider(provider) {
+  promptStatus("var(--text-muted)", "Opening sign-in...");
+  const { error } = await supabaseClient.auth.signInWithOAuth({ provider, options: { redirectTo: signInReturn() } });
+  if (error) promptStatus("#f87171", error.message);
+}
+
+async function promptEmailSignIn() {
+  const creds = promptCreds();
+  if (!creds) return;
+  promptStatus("var(--text-muted)", "Signing in...");
+  const { data, error } = await supabaseClient.auth.signInWithPassword(creds);
+  if (error) {
+    return promptStatus("#f87171", /confirm/i.test(error.message) ? "Confirm your email first. The link is in your inbox."
+      : /invalid/i.test(error.message) ? "That email and password don't match." : error.message);
+  }
+  // Signed in: with a name, this page again; without one, the sign-in page to pick it.
+  const { data: profile } = await supabaseClient.from("profiles").select("display_name").eq("user_id", data.user.id).maybeSingle();
+  if (profile && profile.display_name) location.reload();
+  else location.href = signInReturn();
+}
+
+async function promptCreateAccount() {
+  const creds = promptCreds();
+  if (!creds) return;
+  if (creds.password.length < 8) return promptStatus("#f87171", "Passwords need at least 8 characters.");
+  promptStatus("var(--text-muted)", "Creating your account...");
+  const { data, error } = await supabaseClient.auth.signUp({ ...creds, options: { emailRedirectTo: signInReturn() } });
+  if (error) return promptStatus("#f87171", error.message);
+  if (data.session) { location.href = signInReturn(); return; }
+  promptStatus("#4ade80", `Almost done. Open the link we sent to ${creds.email} to finish signing up.`);
+}
+
+async function promptForgot() {
+  const email = document.getElementById("spEmail").value.trim();
+  if (!email) return promptStatus("#f87171", "Type your email above first.");
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: signInReturn() });
+  if (error) return promptStatus("#f87171", error.message);
+  promptStatus("#4ade80", `If ${email} has an account, a reset link is on its way.`);
 }
 
 async function signOut() {
