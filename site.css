@@ -500,6 +500,9 @@ html:has(.page-head .team-logo) .tc-tile.none { opacity: 0.45; }
 .pod-hero { padding: 1.5rem 0 0.5rem; text-align: center; }
 .pod-logo { width: min(42vw, 170px); height: auto; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5)); }
 .pod-kicker { margin-top: 0.75rem; color: var(--accent-gold); font-size: 0.8rem; font-weight: 900; letter-spacing: 4px; text-transform: uppercase; }
+.pod-logo-link { display: inline-block; line-height: 0; border-radius: 12px; }
+.pod-logo-link:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 4px; }
+.pod-with a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .pod-with { margin: 0.6rem 0 0; color: var(--accent-gold); font-size: 1.1rem; font-style: italic; font-weight: 700; }
 .pod-about { max-width: 34rem; margin: 0.6rem auto 0; color: var(--text-muted); font-size: 1rem; }
 .pod-links { display: grid; gap: 0.7rem; max-width: 34rem; margin: 1.4rem auto 0; }
