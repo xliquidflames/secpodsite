@@ -206,7 +206,8 @@
       };
       const events = data.events.filter(e => e.teams.some(t => isUs(t.name))).map(e => {
         const usSide = e.teams.find(t => isUs(t.name)), themSide = e.teams.find(t => t !== usSide);
-        const them = espnFor(espn, themSide.name);
+        // ESPN's id and logo: from the sec-schedule function, else looked up here.
+        const them = themSide.espnId ? { id: themSide.espnId, logos: themSide.logo ? [{ href: themSide.logo }] : undefined } : espnFor(espn, themSide.name);
         return {
           id: `sec-${e.id}`, date: e.datetime,
           competitions: [{
@@ -648,7 +649,8 @@
       ]);
 
       // With the record: record panel on the left, schedule on the right.
-      // Without it: the schedule fills the width.
+      // Without it: the same schedule panel, centered, and nothing around it
+      // (see-through in the PNG), so it can sit over the show's video.
       const withRecord = showRecord();
       if (withRecord) {
         const left = 310;
@@ -656,10 +658,12 @@
         outlined(ctx, sched.record, left, 560, { font: "340px Anton", fill: "#FFFFFF", stroke: "#8A8A8A", width: 10, maxWidth: 580 });
         outlined(ctx, "SEC", left, 720, { font: "120px 'Archivo Black'", fill: "#0B4EA2", stroke: "#F4C430", width: 7 });
         outlined(ctx, sched.secRecord, left, 1020, { font: "280px Anton", fill: "#FFFFFF", stroke: "#8A8A8A", width: 10, maxWidth: 560 });
+      } else {
+        ctx.clearRect(0, 0, W, H);
       }
 
-      const px = withRecord ? 640 : 30, pw = W - px - 30;
-      const mid = withRecord ? px + 640 : px + pw / 2;
+      const pw = W - 640 - 30, px = withRecord ? 640 : (W - pw) / 2;
+      const mid = px + 640;
       ctx.fillStyle = "#2B2B2E";
       ctx.fillRect(px, 0, pw, H);
       drawContained(ctx, teamLogo, px + 30, 20, 250);
@@ -700,6 +704,18 @@
           const fill = g.home ? (isLight(team.color) ? "#111" : "#FFFFFF") : (team.color === "#000000" ? "#111" : team.color);
           outlined(ctx, label, x + tw / 2, y + th - 14, { font: `${Math.round(th * 0.17)}px 'Archivo Black'`, fill, stroke: g.home ? "#000" : "#FFFFFF", width: 5, maxWidth: tw - 16 });
         }
+      });
+      // Bye weeks: "B Y E" stacked down the right edge of the game before the
+      // open week (a gap of 13+ days between regular-season games).
+      sched.games.forEach((g, i) => {
+        const nextGame = sched.games[i + 1];
+        if (!nextGame || isNaN(g.date) || isNaN(nextGame.date) || g.dateTba || nextGame.dateTba) return;
+        if (nextGame.date.getMonth() === 11 || nextGame.date.getMonth() === 0) return;   // bowls and title games
+        if ((nextGame.date - g.date) / 86400000 < 13) return;
+        const x = gx + (i % cols) * (tw + gap) + tw + gap / 2, y = gy + Math.floor(i / cols) * (th + gap);
+        const size = Math.round(th * 0.2);
+        ["B", "Y", "E"].forEach((c, k) => outlined(ctx, c, x, y + th * 0.08 + size * (k + 1) * 1.05,
+          { font: `${size}px 'Archivo Black'`, fill: "#FFFFFF", stroke: "#000", width: 6 }));
       });
     }
 
