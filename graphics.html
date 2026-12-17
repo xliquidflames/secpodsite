@@ -69,6 +69,7 @@
       <select id="sideSelect" onchange="renderSingle()"></select>
       <select id="teamSelect" onchange="renderSingle()"></select>
       <select id="seasonSelect" onchange="renderSingle()" aria-label="Season"></select>
+      <label class="check" id="recordToggle"><input type="checkbox" id="recordCheck" checked onchange="saveRecordChoice(); renderSingle()"> Record on the left</label>
       <button type="button" onclick="downloadCanvas(document.getElementById('singleCanvas'), singleName)">Download PNG</button>
     </div>
     <div class="note" id="singleNote"></div>
@@ -222,6 +223,10 @@
     }
     // Which season the schedule graphics are for: this one or next.
     const scheduleSeason = () => +document.getElementById("seasonSelect").value || SEASON;
+    // Whether schedule graphics have the record panel on the left (remembered on this device).
+    const showRecord = () => document.getElementById("recordCheck").checked;
+    function saveRecordChoice() { try { localStorage.setItem("gfxShowRecord", showRecord() ? "1" : "0"); } catch (e) {} }
+    try { if (localStorage.getItem("gfxShowRecord") === "0") document.getElementById("recordCheck").checked = false; } catch (e) {}
 
     // Logos come from ESPN, asked for with CORS so the PNG can be saved. If
     // ESPN won't allow that they still draw, but saving is blocked.
@@ -642,27 +647,33 @@
         loadImage(`https://a.espncdn.com/i/teamlogos/ncaa/500/${team.id}.png`), loadImage("logo.png"), ...sched.games.map(g => loadImage(g.logo))
       ]);
 
-      const left = 310;
-      outlined(ctx, "RECORD", left, 180, { font: "108px 'Archivo Black'", fill: brightColor(team), stroke: "#FFFFFF", width: 7, maxWidth: 560 });
-      outlined(ctx, sched.record, left, 560, { font: "340px Anton", fill: "#FFFFFF", stroke: "#8A8A8A", width: 10, maxWidth: 580 });
-      outlined(ctx, "SEC", left, 720, { font: "120px 'Archivo Black'", fill: "#0B4EA2", stroke: "#F4C430", width: 7 });
-      outlined(ctx, sched.secRecord, left, 1020, { font: "280px Anton", fill: "#FFFFFF", stroke: "#8A8A8A", width: 10, maxWidth: 560 });
+      // With the record: record panel on the left, schedule on the right.
+      // Without it: the schedule fills the width.
+      const withRecord = showRecord();
+      if (withRecord) {
+        const left = 310;
+        outlined(ctx, "RECORD", left, 180, { font: "108px 'Archivo Black'", fill: brightColor(team), stroke: "#FFFFFF", width: 7, maxWidth: 560 });
+        outlined(ctx, sched.record, left, 560, { font: "340px Anton", fill: "#FFFFFF", stroke: "#8A8A8A", width: 10, maxWidth: 580 });
+        outlined(ctx, "SEC", left, 720, { font: "120px 'Archivo Black'", fill: "#0B4EA2", stroke: "#F4C430", width: 7 });
+        outlined(ctx, sched.secRecord, left, 1020, { font: "280px Anton", fill: "#FFFFFF", stroke: "#8A8A8A", width: 10, maxWidth: 560 });
+      }
 
-      const px = 640, pw = W - px - 30;
+      const px = withRecord ? 640 : 30, pw = W - px - 30;
+      const mid = withRecord ? px + 640 : px + pw / 2;
       ctx.fillStyle = "#2B2B2E";
       ctx.fillRect(px, 0, pw, H);
       drawContained(ctx, teamLogo, px + 30, 20, 250);
       // The season's name (2026 even for its January bowl games).
       const year = String(season);
-      outlined(ctx, year, px + 640, 160, { font: "170px 'Archivo Black'", fill: "#FFFFFF", stroke: "#000", width: 6 });
-      outlined(ctx, "SCHEDULE", px + 640, 240, { font: "78px 'Archivo Black'", fill: "#FFFFFF", stroke: "#000", width: 5 });
+      outlined(ctx, year, mid, 160, { font: "170px 'Archivo Black'", fill: "#FFFFFF", stroke: "#000", width: 6 });
+      outlined(ctx, "SCHEDULE", mid, 240, { font: "78px 'Archivo Black'", fill: "#FFFFFF", stroke: "#000", width: 5 });
 
-      const ly = 268, sq = 42;
+      const ly = 268, sq = 42, lx = mid - 280;
       ctx.lineWidth = 4; ctx.strokeStyle = GOLD;
-      ctx.fillStyle = team.color; ctx.fillRect(px + 360, ly, sq, sq); ctx.strokeRect(px + 360, ly, sq, sq);
-      outlined(ctx, "HOME", px + 415, ly + sq - 4, { font: "48px 'Archivo Black'", fill: "#FFFFFF", stroke: "#000", width: 4, align: "left" });
-      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(px + 620, ly, sq, sq); ctx.strokeRect(px + 620, ly, sq, sq);
-      outlined(ctx, "AWAY", px + 675, ly + sq - 4, { font: "48px 'Archivo Black'", fill: "#FFFFFF", stroke: "#000", width: 4, align: "left" });
+      ctx.fillStyle = team.color; ctx.fillRect(lx, ly, sq, sq); ctx.strokeRect(lx, ly, sq, sq);
+      outlined(ctx, "HOME", lx + 55, ly + sq - 4, { font: "48px 'Archivo Black'", fill: "#FFFFFF", stroke: "#000", width: 4, align: "left" });
+      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(lx + 260, ly, sq, sq); ctx.strokeRect(lx + 260, ly, sq, sq);
+      outlined(ctx, "AWAY", lx + 315, ly + sq - 4, { font: "48px 'Archivo Black'", fill: "#FFFFFF", stroke: "#000", width: 4, align: "left" });
       drawContained(ctx, podLogo, px + pw - 150, 200, 120);
 
       const gx = px + 25, gy = 330, gw = pw - 50, gh = H - gy - 20, gap = 14, cols = 4;
@@ -800,6 +811,7 @@
       document.getElementById("sideSelect").style.display = kind === "drives" ? "" : "none";
       document.getElementById("teamSelect").style.display = kind === "schedule" ? "" : "none";
       document.getElementById("seasonSelect").style.display = kind === "schedule" ? "" : "none";
+      document.getElementById("recordToggle").style.display = kind === "schedule" ? "" : "none";
       fillSides();
       const token = ++renderToken;
       const note = document.getElementById("singleNote");
