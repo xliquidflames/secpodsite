@@ -176,26 +176,36 @@
       try { const r = await fetch(`${SEC_SCHEDULE_FN}?season=${season}`); return r.ok ? await r.json() : null; } catch (e) { return null; }
     });
     // Every FBS and FCS team on ESPN, by name, for opponents' ids and logos.
+    // The SEC teams are known here already, so they always match.
     const loadEspnTeams = () => cached("espnTeams", async () => {
       const index = {};
-      const lists = await Promise.all([80, 81].map(g => fetchJson(`/teams?groups=${g}&limit=1000`)));
-      lists.forEach(j => ((((j && j.sports) || [])[0] || {}).leagues || []).forEach(l => (l.teams || []).forEach(({ team }) => {
-        [team.location, team.displayName, team.shortDisplayName, team.nickname, team.abbreviation, `${team.location} ${team.name}`]
-          .forEach(n => { const k = squash(n); if (k && !index[k]) index[k] = team; });
-      })));
+      const add = (names, team) => names.forEach(n => { const k = squash(n); if (k && !index[k]) index[k] = team; });
+      TEAMS.forEach(t => add([t.name, t.abbr], { id: t.id }));
+      const lists = await Promise.all([
+        "/teams?groups=80&limit=1000", "/teams?groups=81&limit=1000", "/teams?limit=1000", "/teams?groups=81&limit=500"
+      ].map(p => fetchJson(p)));
+      lists.forEach(j => {
+        const leagues = (((j && j.sports) || [])[0] || {}).leagues || [];
+        const rows = leagues.flatMap(l => l.teams || []).concat((j && j.teams) || []);
+        rows.forEach(r => { const team = r.team || r; if (team && team.id) add([team.location, team.displayName, team.shortDisplayName, team.nickname, team.abbreviation, `${team.location} ${team.name}`], team); });
+      });
       return index;
     });
+    // Names the SEC site spells differently from ESPN.
+    const NAME_FIX = { "eastern ill.": "Eastern Illinois", "new mexico st": "New Mexico State", "eku": "Eastern Kentucky",
+      "fau": "Florida Atlantic", "app state": "Appalachian State", "mcneese": "McNeese", "utsa": "UTSA", "utep": "UTEP", "uab": "UAB" };
+    const espnFor = (espn, name) => espn[squash(NAME_FIX[String(name).toLowerCase()] || name)] || espn[squash(name)];
     async function secScheduleFor(id, season) {
       const [data, espn] = await Promise.all([loadSecSeason(season), loadEspnTeams()]);
       if (!data || !data.events) return null;
       const ours = teamById(id);
       const isUs = name => {
         const k = squash(name);
-        return k === squash(ours.name) || (espn[k] && String(espn[k].id) === String(id));
+        return k === squash(ours.name) || (espnFor(espn, name) && String(espnFor(espn, name).id) === String(id));
       };
       const events = data.events.filter(e => e.teams.some(t => isUs(t.name))).map(e => {
         const usSide = e.teams.find(t => isUs(t.name)), themSide = e.teams.find(t => t !== usSide);
-        const them = espn[squash(themSide.name)];
+        const them = espnFor(espn, themSide.name);
         return {
           id: `sec-${e.id}`, date: e.datetime,
           competitions: [{
