@@ -159,11 +159,57 @@
         fetchJson(`/teams/${id}/schedule?season=${season}&seasontype=2`),
         fetchJson(`/teams/${id}/schedule?season=${season}&seasontype=3`)
       ]);
-      if (!reg && !post) return null;
       const seen = new Set(), events = [];
       [reg, post].forEach(d => ((d && d.events) || []).forEach(ev => { if (!seen.has(ev.id)) { seen.add(ev.id); events.push(ev); } }));
-      return { events };
+      if (events.length) return { events };
+      // ESPN doesn't have this season yet (a schedule just released): the
+      // SEC's own site, through the sec-schedule Supabase function.
+      const sec = await secScheduleFor(id, season);
+      if (sec && sec.events.length) return sec;
+      return reg || post ? { events } : null;
     });
+
+    // ---- Fallback: the SEC's schedule, shaped like ESPN's ----
+    const SEC_SCHEDULE_FN = "https://kxkctllysuxertyjjppd.supabase.co/functions/v1/sec-schedule";
+    const squash = s => String(s || "").toLowerCase().replace(/&/g, "and").replace(/\bst\.?\b/g, "state").replace(/[^a-z0-9]/g, "");
+    const loadSecSeason = season => cached(`sec${season}`, async () => {
+      try { const r = await fetch(`${SEC_SCHEDULE_FN}?season=${season}`); return r.ok ? await r.json() : null; } catch (e) { return null; }
+    });
+    // Every FBS and FCS team on ESPN, by name, for opponents' ids and logos.
+    const loadEspnTeams = () => cached("espnTeams", async () => {
+      const index = {};
+      const lists = await Promise.all([80, 81].map(g => fetchJson(`/teams?groups=${g}&limit=1000`)));
+      lists.forEach(j => ((((j && j.sports) || [])[0] || {}).leagues || []).forEach(l => (l.teams || []).forEach(({ team }) => {
+        [team.location, team.displayName, team.shortDisplayName, team.nickname, team.abbreviation, `${team.location} ${team.name}`]
+          .forEach(n => { const k = squash(n); if (k && !index[k]) index[k] = team; });
+      })));
+      return index;
+    });
+    async function secScheduleFor(id, season) {
+      const [data, espn] = await Promise.all([loadSecSeason(season), loadEspnTeams()]);
+      if (!data || !data.events) return null;
+      const ours = teamById(id);
+      const isUs = name => {
+        const k = squash(name);
+        return k === squash(ours.name) || (espn[k] && String(espn[k].id) === String(id));
+      };
+      const events = data.events.filter(e => e.teams.some(t => isUs(t.name))).map(e => {
+        const usSide = e.teams.find(t => isUs(t.name)), themSide = e.teams.find(t => t !== usSide);
+        const them = espn[squash(themSide.name)];
+        return {
+          id: `sec-${e.id}`, date: e.datetime,
+          competitions: [{
+            date: e.datetime, neutralSite: e.neutral, dateTba: /date/i.test(e.tba || ""),
+            status: { type: { completed: false } },
+            competitors: [
+              { homeAway: usSide.home ? "home" : "away", team: { id: String(id) } },
+              { homeAway: themSide.home ? "home" : "away", team: them ? { id: String(them.id), logos: them.logos, displayName: themSide.name } : { id: `x-${squash(themSide.name)}`, displayName: themSide.name, noLogo: true } }
+            ]
+          }]
+        };
+      });
+      return { events, fromSec: true };
+    }
     // Which season the schedule graphics are for: this one or next.
     const scheduleSeason = () => +document.getElementById("seasonSelect").value || SEASON;
 
@@ -563,7 +609,7 @@
         return {
           date: new Date(comp.date || ev.date),
           home: us.homeAway === "home" && !comp.neutralSite,
-          logo: logoUrl(them.team), done, won,
+          logo: them.team.noLogo ? "" : logoUrl(them.team), oppName: them.team.displayName || "", dateTba: !!comp.dateTba, done, won,
           score: done ? `${Math.max(ours, theirs)}-${Math.min(ours, theirs)}` : ""
         };
       }).filter(Boolean).sort((a, b) => a.date - b.date);
@@ -619,13 +665,17 @@
         ctx.lineWidth = 5; ctx.strokeStyle = GOLD;
         ctx.strokeRect(x, y, tw, th);
         const logoSize = Math.min(tw, th) * 0.78;
-        drawContained(ctx, oppLogos[i], x + (tw - logoSize) / 2, y + (th - logoSize) / 2, logoSize);
+        if (oppLogos[i]) drawContained(ctx, oppLogos[i], x + (tw - logoSize) / 2, y + (th - logoSize) / 2, logoSize);
+        else if (g.oppName) {
+          // No logo found (a team ESPN doesn't list): its name instead.
+          outlined(ctx, g.oppName.toUpperCase(), x + tw / 2, y + th * 0.45, { font: `${Math.round(th * 0.2)}px 'Archivo Black'`, fill: g.home ? "#FFFFFF" : "#111", stroke: g.home ? "#000" : "#FFFFFF", width: 4, maxWidth: tw - 16 });
+        }
         if (g.done) {
           const color = g.won ? WIN : LOSS;
           outlined(ctx, g.won ? "WIN" : "LOSS", x + tw / 2, y + th * 0.36, { font: `${Math.round(th * 0.4)}px Anton`, fill: color, stroke: "#0B0B0B", width: 8, maxWidth: tw - 16 });
           outlined(ctx, g.score, x + tw / 2, y + th - 14, { font: `${Math.round(th * 0.3)}px Anton`, fill: color, stroke: "#0B0B0B", width: 7, maxWidth: tw - 16 });
         } else {
-          const label = `${g.date.toLocaleDateString("en-US", { month: "short", timeZone: "America/New_York" }).toUpperCase()}. ${g.date.toLocaleDateString("en-US", { day: "numeric", timeZone: "America/New_York" })}`;
+          const label = g.dateTba || isNaN(g.date) ? "TBA" : `${g.date.toLocaleDateString("en-US", { month: "short", timeZone: "America/New_York" }).toUpperCase()}. ${g.date.toLocaleDateString("en-US", { day: "numeric", timeZone: "America/New_York" })}`;
           const fill = g.home ? (isLight(team.color) ? "#111" : "#FFFFFF") : (team.color === "#000000" ? "#111" : team.color);
           outlined(ctx, label, x + tw / 2, y + th - 14, { font: `${Math.round(th * 0.17)}px 'Archivo Black'`, fill, stroke: g.home ? "#000" : "#FFFFFF", width: 5, maxWidth: tw - 16 });
         }
