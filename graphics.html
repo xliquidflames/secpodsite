@@ -68,6 +68,7 @@
       <select id="gameSelect" onchange="renderSingle()"></select>
       <select id="sideSelect" onchange="renderSingle()"></select>
       <select id="teamSelect" onchange="renderSingle()"></select>
+      <select id="seasonSelect" onchange="renderSingle()" aria-label="Season"></select>
       <button type="button" onclick="downloadCanvas(document.getElementById('singleCanvas'), singleName)">Download PNG</button>
     </div>
     <div class="note" id="singleNote"></div>
@@ -151,7 +152,20 @@
     const cached = (key, fn) => (cache[key] ||= fn());
     const loadScoreboard = week => cached(`sb${week}`, () => fetchJson(`/scoreboard?groups=8&seasontype=2&dates=${SEASON}&week=${week}&limit=100`));
     const loadSummary = id => cached(`sum${id}`, () => fetchJson(`/summary?event=${id}`));
-    const loadTeamSchedule = id => cached(`sch${id}`, () => fetchJson(`/teams/${id}/schedule?season=${SEASON}`));
+    // A team's whole season: regular season and bowls/Playoff, asked for
+    // separately (in bowl season ESPN's default answer is the bowls only).
+    const loadTeamSchedule = (id, season) => cached(`sch${id}-${season}`, async () => {
+      const [reg, post] = await Promise.all([
+        fetchJson(`/teams/${id}/schedule?season=${season}&seasontype=2`),
+        fetchJson(`/teams/${id}/schedule?season=${season}&seasontype=3`)
+      ]);
+      if (!reg && !post) return null;
+      const seen = new Set(), events = [];
+      [reg, post].forEach(d => ((d && d.events) || []).forEach(ev => { if (!seen.has(ev.id)) { seen.add(ev.id); events.push(ev); } }));
+      return { events };
+    });
+    // Which season the schedule graphics are for: this one or next.
+    const scheduleSeason = () => +document.getElementById("seasonSelect").value || SEASON;
 
     // Logos come from ESPN, asked for with CORS so the PNG can be saved. If
     // ESPN won't allow that they still draw, but saving is blocked.
@@ -531,8 +545,8 @@
     }
 
     // ---- 4. Team schedule ----
-    async function scheduleData(team) {
-      const data = await loadTeamSchedule(team.id);
+    async function scheduleData(team, season) {
+      const data = await loadTeamSchedule(team.id, season);
       if (!data || !data.events) return null;
       let w = 0, l = 0, cw = 0, cl = 0;
       const games = data.events.map(ev => {
@@ -556,13 +570,17 @@
       return { games, record: `${w}-${l}`, secRecord: `${cw}-${cl}` };
     }
 
-    async function drawSchedule(ctx, team) {
+    async function drawSchedule(ctx, team, season = scheduleSeason()) {
       await loadFonts();
-      const sched = await scheduleData(team);
+      const sched = await scheduleData(team, season);
       blank(ctx);
       if (!sched) {
         plain(ctx, `Couldn't load ${team.name}'s schedule.`, W / 2, H / 2, { font: "60px 'Archivo Black'", fill: "#FFFFFF" });
-        return;
+        return false;
+      }
+      if (!sched.games.length) {
+        plain(ctx, `ESPN hasn't posted ${team.name}'s ${season} schedule yet.`, W / 2, H / 2, { font: "54px 'Archivo Black'", fill: "#FFFFFF" });
+        return false;
       }
       const [teamLogo, podLogo, ...oppLogos] = await Promise.all([
         loadImage(`https://a.espncdn.com/i/teamlogos/ncaa/500/${team.id}.png`), loadImage("logo.png"), ...sched.games.map(g => loadImage(g.logo))
@@ -578,7 +596,8 @@
       ctx.fillStyle = "#2B2B2E";
       ctx.fillRect(px, 0, pw, H);
       drawContained(ctx, teamLogo, px + 30, 20, 250);
-      const year = String(sched.games[0] ? sched.games[0].date.getFullYear() : SEASON);
+      // The season's name (2026 even for its January bowl games).
+      const year = String(season);
       outlined(ctx, year, px + 640, 160, { font: "170px 'Archivo Black'", fill: "#FFFFFF", stroke: "#000", width: 6 });
       outlined(ctx, "SCHEDULE", px + 640, 240, { font: "78px 'Archivo Black'", fill: "#FFFFFF", stroke: "#000", width: 5 });
 
@@ -720,6 +739,7 @@
       document.getElementById("gameSelect").style.display = kind === "stats" || kind === "drives" ? "" : "none";
       document.getElementById("sideSelect").style.display = kind === "drives" ? "" : "none";
       document.getElementById("teamSelect").style.display = kind === "schedule" ? "" : "none";
+      document.getElementById("seasonSelect").style.display = kind === "schedule" ? "" : "none";
       fillSides();
       const token = ++renderToken;
       const note = document.getElementById("singleNote");
@@ -732,7 +752,11 @@
       if (kind === "scores") { await drawScores(ctx, currentWeek, games); singleName = `week${currentWeek}-scores.png`; }
       else if (kind === "stats") { if (!g) return note.textContent = "No games this week."; await drawStats(ctx, g); singleName = fileFor("stats", g); }
       else if (kind === "drives") { if (!g) return note.textContent = "No games this week."; await drawDrives(ctx, g, side); singleName = fileFor("drives", g, side); }
-      else { await drawSchedule(ctx, team); singleName = `${team.abbr.toLowerCase()}-schedule.png`; }
+      else {
+        const ok = await drawSchedule(ctx, team);
+        singleName = `${team.abbr.toLowerCase()}-${scheduleSeason()}-schedule.png`;
+        if (ok === false && token === renderToken) return note.textContent = "Nothing to save for this one yet.";
+      }
       if (token === renderToken) note.textContent = singleName;
     }
 
@@ -754,13 +778,15 @@
           if (SEC_IDS.has(String(g[s].team.id))) jobs.push({ name: fileFor("drives", g, s), draw: ctx => drawDrives(ctx, g, s) });
         });
       });
-      if (document.getElementById("incSchedules").checked) TEAMS.forEach(t => jobs.push({ name: `${t.abbr.toLowerCase()}-schedule.png`, draw: ctx => drawSchedule(ctx, t) }));
+      if (document.getElementById("incSchedules").checked) TEAMS.forEach(t => jobs.push({ name: `${t.abbr.toLowerCase()}-${scheduleSeason()}-schedule.png`, draw: ctx => drawSchedule(ctx, t) }));
 
       for (let i = 0; i < jobs.length; i++) {
         note.textContent = `Drawing ${i + 1} of ${jobs.length}...`;
         const canvas = document.createElement("canvas");
         canvas.width = W; canvas.height = H;
-        try { await jobs[i].draw(canvas.getContext("2d")); } catch (err) { console.error(jobs[i].name, err); }
+        let drawn;
+        try { drawn = await jobs[i].draw(canvas.getContext("2d")); } catch (err) { console.error(jobs[i].name, err); }
+        if (drawn === false) continue;   // e.g. a schedule ESPN hasn't posted yet
         const item = document.createElement("div");
         item.className = "thumb";
         item.innerHTML = `<div class="name">${jobs[i].name}</div>`;
@@ -795,6 +821,7 @@
     (async () => {
       document.getElementById("weekSelect").innerHTML = Array.from({ length: TOTAL_WEEKS }, (_, i) => `<option value="${i + 1}">Week ${i + 1}</option>`).join("");
       document.getElementById("teamSelect").innerHTML = TEAMS.map(t => `<option value="${t.id}">${t.name}</option>`).join("");
+      document.getElementById("seasonSelect").innerHTML = [SEASON, SEASON + 1].map(y => `<option value="${y}">${y} season</option>`).join("");
       document.getElementById("teamSelect").value = "99";
       // Links like ?team=LSU still open that team's schedule.
       const teamParam = params.get("team");
