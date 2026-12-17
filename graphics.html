@@ -24,6 +24,7 @@
     .gfx button.ghost { background: var(--card2); color: var(--text); }
     .gfx button:disabled { opacity: 0.5; cursor: default; }
     .gfx label.check { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.9rem; font-weight: 600; margin-right: 0.6rem; }
+    .gfx .group-label { color: var(--muted); font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.35rem; }
     .gfx .note { color: var(--muted); font-size: 0.85rem; margin: 0.4rem 0 0.6rem; min-height: 1.1rem; }
     .gfx canvas { width: 100%; height: auto; display: block; border: 1px solid var(--border); background: #000; border-radius: 6px; }
     .gfx .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.7rem; }
@@ -47,7 +48,7 @@
   <div id="site-header"></div>
   <main class="gfx">
   <h1>Show Graphics</h1>
-  <p class="lead">Every graphic is built from ESPN's data for the week you pick, at 1920&times;1080. Preview one at a time, or generate the whole week and download it as one zip.</p>
+  <p class="lead">Every graphic is built from ESPN's data for the week you pick, at 1920&times;1080. Preview one at a time, or make a batch and download it as one zip.</p>
 
   <div class="card">
     <div class="controls">
@@ -77,18 +78,22 @@
   </div>
 
   <div class="card">
-    <h2>Whole Week</h2>
+    <h2>Download in Bulk</h2>
+    <div class="group-label" id="bulkWeekLabel">This week's games</div>
     <div class="controls">
       <label class="check"><input type="checkbox" id="incScores" checked /> Week Scores</label>
       <label class="check"><input type="checkbox" id="incStats" checked /> Game Stats</label>
       <label class="check"><input type="checkbox" id="incDrives" checked /> Drive Charts</label>
-      <label class="check"><input type="checkbox" id="incSchedules" checked /> Team Schedules</label>
+    </div>
+    <div class="group-label" id="bulkSeasonLabel">Season</div>
+    <div class="controls">
+      <label class="check"><input type="checkbox" id="incSchedules" checked /> All 16 Team Schedules</label>
     </div>
     <div class="controls">
       <button type="button" id="genAllBtn" onclick="generateAll()">Generate All</button>
       <button type="button" id="zipBtn" class="ghost" onclick="downloadAll()" disabled>Download All (.zip)</button>
     </div>
-    <div class="note" id="allNote">Only finished games get Game Stats and Drive Charts.</div>
+    <div class="note" id="allNote">Only finished games get Game Stats and Drive Charts. Team Schedules use the season and "Record on the left" set above.</div>
     <div class="gallery" id="gallery"></div>
   </div>
   </main>
@@ -795,9 +800,17 @@
       return anyDone ? n : Math.max(1, n - 1);
     }
 
+    // The bulk section's labels: which week, which season.
+    function bulkLabels() {
+      const w = document.getElementById("weekSelect");
+      const wk = w && w.selectedOptions[0] ? w.selectedOptions[0].textContent : "";
+      document.getElementById("bulkWeekLabel").textContent = wk ? `${wk} games` : "This week's games";
+      document.getElementById("bulkSeasonLabel").textContent = `${scheduleSeason()} season`;
+    }
     async function loadWeek(week) {
       currentWeek = week;
       document.getElementById("weekSelect").value = String(week);
+      bulkLabels();
       document.getElementById("weekNote").textContent = "Loading games...";
       games = await weekGames(week);
       const done = games.filter(g => g.done).length;
@@ -828,6 +841,7 @@
       document.getElementById("teamSelect").style.display = kind === "schedule" ? "" : "none";
       document.getElementById("seasonSelect").style.display = kind === "schedule" ? "" : "none";
       document.getElementById("recordToggle").style.display = kind === "schedule" ? "" : "none";
+      bulkLabels();
       fillSides();
       const token = ++renderToken;
       const note = document.getElementById("singleNote");
